@@ -12,3 +12,11 @@ paths:
 - Broadsides fire perpendicular to the hull. Cannonballs are pooled.
 - Islands load by distance ring. Landing hands over through one `SceneDirector` transition.
 - Sea encounters hand over to the same `BattleEngine` as land encounters.
+
+## Water shader
+
+- Keep one short list of directional waves in `src/data/`. Displacement, normals, foam and buoyancy all read it. Never scroll a separate normal or foam texture.
+- Derive normals from the same phases as the displacement. Drop waves that are smaller than a pixel, or the sea sparkles.
+- Mix reflection and body colour with Fresnel, not a constant opacity. Deepen the colour with distance through the water.
+- Quantise the final shading to the texel grid so the sea matches the pixel art.
+- No FFT ocean, planar reflection or screen-space refraction. They do not fit the mobile budget.

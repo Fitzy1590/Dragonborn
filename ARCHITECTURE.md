@@ -10,6 +10,7 @@ Phase 1 audit result: the repository held one file, a 12-byte `README.md`. This 
 | HUD | HTML and CSS over the canvas | Sharp text, accessibility and touch targets for free |
 | Language and build | TypeScript, Vite | Standard for Three.js games |
 | Storage | `idb-keyval` | Small, enough for whole-save records |
+| Save validation | `zod` | One schema gives both the runtime check and the type |
 | Offline | `vite-plugin-pwa` | Generates the precache manifest |
 | Tests | Vitest, Playwright | Logic is tested without a browser |
 | Effects | `patch-gg/pixelfx`, pinned | MIT, no dependencies |
@@ -61,7 +62,7 @@ flowchart LR
 2. Step logic at a fixed 60 Hz with a capped accumulator.
 3. Update presentation with real elapsed time. Hit-stop scales this clock, not the logic.
 4. Move the camera, then snap sprites to texels.
-5. Render, bloom, combined post pass, output.
+5. Render, bloom, combined post pass (which also tone-maps and writes sRGB).
 
 Touch devices are capped at 60 FPS so a 120 Hz phone does not do double work. Hidden tabs stop the loop and suspend audio.
 
@@ -72,7 +73,7 @@ Touch devices are capped at 60 FPS so a 120 Hz phone does not do double work. Hi
 | Desktop | up to 2 | 2048 | bloom + combined |
 | Mobile | up to 1.5 | 1024 | combined, with sprite glow baked in |
 
-The combined pass holds tilt-shift, grade, vignette and fog tint in one shader. Quality steps down one level at a time, never in the first 10 seconds, and only when JavaScript time is under 10 ms.
+The combined pass holds tilt-shift, fog tint, tone mapping, grade and vignette in one shader. Folding in the output step saves mobile one full-screen pass. Quality steps down one level at a time, never in the first 10 seconds, and only when JavaScript time is under 10 ms.
 
 ## 6. Budgets
 
@@ -116,7 +117,7 @@ The full brief is large: 15 heroes, 360 skill nodes, six chapters. Step 1 is fir
 
 ## 9. Skill ingestion
 
-All 11 repositories were cloned and read on 2026-12-26. Their useful guidance is distilled into `.claude/rules/`. They are not copied in, for three reasons: their descriptions would load in every session, one is marked proprietary, and some contain steps this project does not want, such as publishing to a third-party site.
+All 14 repositories were cloned and read on 2026-12-26. Their useful guidance is distilled into `.claude/rules/`. They are not copied in, for three reasons: their descriptions would load in every session, one is marked proprietary, and some contain steps this project does not want, such as publishing to a third-party site.
 
 | Repository | Commit | Licence | What it gave this project |
 |---|---|---|---|
@@ -130,7 +131,29 @@ All 11 repositories were cloned and read on 2026-12-26. Their useful guidance is
 | valorisa/Claude-Skills | `698e8ed` | MIT | General workflow, no game content |
 | anthropics/skills | `719bc4d` | Varies by skill | `webapp-testing` approach |
 | vercel-labs/agent-skills | `18e8440` | MIT, stated in README | React and Vercel focus, not applicable |
-| mattpocock/skills | `688f28b` | MIT | Test-first and pure-module habits |
+| mattpocock/skills | `688f28b` | MIT | Test-first habits, small public surfaces per module |
+| scottstts/Threejs-Awesome-Graphics-Agent-Skills | `9384ecd` | MIT | Post-chain order, bloom threshold, shared wave function, material limits |
+| MengTo/Skills | `e822e1e` | MIT | `optimize-threejs-games` and `build-mobile-threejs-games`: measure first, degrade decoration first |
+| vercel-labs/skills | `cf40f6e` | MIT | Installer for skills. Its `tsconfig` flags were used as a reference |
+
+### Where each guideline applies
+
+The ten subsystems are those in section 1 of the brief.
+
+| # | Subsystem | Rule files | Main sources |
+|---|---|---|---|
+| 1 | 2.5D and naval engine | `hd2d-engine`, `naval-engine` | threejs-game-skills, scottstts, MengTo, webgl-animation-skills |
+| 2 | PixelFX | `pixelfx-vfx` | pixelfx |
+| 3 | Hero roster | `character-roster` | Luke's brief, Claude-Code-Game-Studios (data-driven rules) |
+| 4 | Story and dialogue | `dialogue-story` | Luke's brief, Claude-Code-Game-Studios (narrative rules) |
+| 5 | Break and Boost combat | `battle-system` | Luke's brief, Claude-Code-Game-Studios (data-driven rules), mattpocock (tests) |
+| 6 | Equipment and forge | `crafting-items` | Luke's brief, Claude-Code-Game-Studios (data-driven rules) |
+| 7 | Automated QA | `e2e-qa` | threejs-game-skills, agent-browser, anthropics, MengTo |
+| 8 | Controls, saves and PWA | `pwa-sync` | This project's design, see below |
+| 9 | Audio | `audio-synth` | This project's design |
+| 10 | HUD | `CLAUDE.md` UI line, `SPEC.md` | Luke's brief, MengTo |
+
+`typescript` applies to all ten.
 
 Where a repository did not match the brief:
 
@@ -139,3 +162,8 @@ Where a repository did not match the brief:
 - **webgl-animation-skills** has no tilt-shift shader. Three.js ships one, which is the starting point.
 - **agent-browser** is a Rust command-line tool, not a Playwright library.
 - **gamedev-skills** covers performance and assets. It has no Playwright QA skill.
+- **mattpocock/skills** has no Zod, strict-compiler or zero-`any` skill. Those rules were written here.
+- **vercel-labs/agent-skills** and **vercel-labs/skills** have no guidance on PWA manifests, `idb-keyval`, WebRTC data channels or offline caching. Those rules were written here.
+- **scottstts** targets realistic rendering, partly on WebGPU. Its FFT oceans, refraction and wide physical materials are left out, because they fit neither pixel art nor the mobile budget.
+- **MengTo** `optimize-threejs-games` is a short checklist. It does not mention instancing or `NearestFilter`. Those rules came from the other sources and the Three.js source.
+- **`BILLBOARD_FIXED_Y`** appears in none of the 14 repositories.

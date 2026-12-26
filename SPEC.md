@@ -212,6 +212,7 @@ Sync ships in this order, because each step works without the next:
 - AC-P2: A corrupt, oversized or newer-schema payload is rejected and the current save is untouched.
 - AC-P3: After the first load, the game starts with the network off.
 - AC-P4: An update never interrupts a battle.
+- AC-P5: Every imported or stored save is parsed by one strict schema before it reaches game state. Unknown keys, wrong types and out-of-range numbers are rejected.
 
 ## 12. Diagnostics and QA
 
