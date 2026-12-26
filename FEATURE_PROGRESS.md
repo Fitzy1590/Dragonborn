@@ -11,7 +11,7 @@ States: `todo`, `doing`, `done`, `blocked`.
 | `CLAUDE.md`, `.claude/rules/`, settings, hook, agents | done |
 | `SPEC.md`, `ARCHITECTURE.md` | done |
 | `VOTING_CARD.html` | done |
-| Luke picks an option and a theme | blocked: waiting for the vote |
+| Luke picks an option and a theme | Option A picked 2026-12-26. Blocked: theme not named yet |
 
 ## Phase 2: build
 
