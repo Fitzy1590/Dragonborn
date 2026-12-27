@@ -8,7 +8,7 @@ import * as earthSpike from "pixelfx/fx/nature/earth-spike";
 
 export const THEMES = [
   {
-    id: "obsidian", name: "Obsidian Bento", place: "Volcanic Atoll of Obsidian", view: "battle", rec: true,
+    id: "obsidian", name: "Obsidian Bento", place: "Volcanic Atoll of Obsidian", view: "battle",
     line: "Your brief as written: flat obsidian tiles, sharp numerals, lava as the only warm thing on screen.",
     type: "Outfit with JetBrains Mono", hud: "Bento tiles, always visible", cost: "Lowest risk. Dense stats stay readable on a phone.",
     boss: "Magma Titan Wyrm", fx: frostNova, hitAt: 0.45, gain: 0.75, skill: "Frost Nova", party: [0, 1, 2, 3], by: 1, tag: "ice",
@@ -41,7 +41,7 @@ export const THEMES = [
     parts: "mote", partColor: "#ffe2a0", props: "columns", rays: "#ffcf8a", bloom: 0.36, grade: [1.07, 1.0, 0.92],
   },
   {
-    id: "tide", name: "Tidewrought", place: "Sunken Citadel of Coral", view: "battle",
+    id: "tide", name: "Tidewrought", place: "Sunken Citadel of Coral", view: "battle", rec: true,
     line: "The drowned city: moving caustics, glowing coral, and rounded verdigris panels.",
     type: "Rajdhani with JetBrains Mono", hud: "Soft capsules, low on screen", cost: "Most atmospheric. Caustics cost a little extra on the GPU.",
     boss: "Abyssal Leviathan", fx: lightning, hitAt: 0.53, gain: 1, skill: "Lightning Strike", party: [5, 8, 10, 13], by: 0, tag: "lightning",

@@ -13,6 +13,15 @@ States: `todo`, `doing`, `done`, `blocked`.
 | `VOTING_CARD.html` | done |
 | Luke picks an option and a theme | done: Option A, Tidewrought (2026-12-26) |
 
+## Second brief (2026-12-27)
+
+| Item | State |
+|---|---|
+| Source search and rules | done: 5 named sources not found, see `ARCHITECTURE.md` section 9 |
+| Spec deltas | done: `SPEC.md` section 12a |
+| Refreshed voting card | done |
+| Luke votes again | blocked: waiting for the vote |
+
 ## Phase 2: build
 
 "done" means built and exercised by the unit or browser tests, not that every acceptance criterion has its own test. "partial" names the gap.

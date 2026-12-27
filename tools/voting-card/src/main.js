@@ -12,7 +12,7 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches, stills = window.STILLS ?? {};
 const TAGS = { fire: "M8 1c1 3 4 4 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 1 .6 2 1.4 2C8 5 7 3 8 1z", ice: "M8 1v14M2 4.5l12 7M14 4.5l-12 7", lightning: "M9.5 1 3 9h4l-1 6 7-9H8.500z", sword: "M13 2 6.500 8.500M4.500 7.500l4 4M5.500 9.500 2.500 13.500", spear: "M3 13 10 6M13.500 2.500 9 4.500l2.500 2.500z", staff: "M8 15V7M8 1.500a2.700 2.700 0 1 0 .01 0z" };
 const icon = (t) => `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${TAGS[t]}"/></svg>`;
-const state = { theme: THEMES[0], view: "battle", option: "A", bp: 2, shield: 3, hp: 74 };
+const state = { theme: THEMES.find((t) => t.id === "tide"), view: "battle", option: "A", bp: 2, shield: 3, hp: 74 };
 
 // ---- HUD
 const face = (id) => { const c = document.createElement("canvas"), s = heroSprite(HEROES[id]).color; c.width = 22; c.height = 20; c.getContext("2d").drawImage(s, 15, 6, 22, 20, 0, 0, 22, 20); return c; };
@@ -155,7 +155,7 @@ drawOptionB($("#flat"), HEROES, heroSprite);
 if (stills["obsidian-battle"]) $("#a-still").src = stills["obsidian-battle"];
 
 try { boot(); live = true; stage.classList.add("live"); } catch (e) { console.warn("WebGL unavailable, showing stills", e); $("#nogl").hidden = false; }
-const h0 = location.hash.slice(1), first = THEMES.find((t) => t.id === h0) ?? THEMES[0]; state.view = first.view; pick(first.id, false);
+const h0 = location.hash.slice(1), first = THEMES.find((t) => t.id === h0) ?? state.theme; state.view = first.view; pick(first.id, false);
 addEventListener("hashchange", () => { const t = THEMES.find((x) => x.id === location.hash.slice(1)); if (t && t !== state.theme) { state.view = t.view; pick(t.id, false); } });
 if (live) { if (calm) { for (let i = 0; i < 20; i++) W.onTick.forEach((f) => f(0.05, (T += 0.05), 2)); } requestAnimationFrame(loop); }
 // Fixed-time rendering, used by the build to take the stills.

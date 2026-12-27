@@ -242,6 +242,20 @@ Sync ships in this order, because each step works without the next:
 - AC-Q2: Heap and GPU resource counts are stable across 20 scene changes.
 - Headless Chrome in CI renders in software, so it cannot prove 60 FPS. CI checks JavaScript time and draw calls. AC-G5 is measured on real devices.
 
+## 12a. Second brief (2026-12-27), waiting on a vote
+
+No code for these until Luke picks on the refreshed voting card. All are **[PROPOSED]**.
+
+| Brief asks for | Build today | Proposal |
+|---|---|---|
+| Tiled `.tmx` / JSON maps | Scenes built in code | Add a Tiled JSON loader for layers, elevation and collision |
+| A* pathfinding, NPC wandering, line of sight | NPCs stand still, monsters chase directly | Own small A*, no library |
+| `cannon-es` arcs and collisions | Closed-form arcs | Keep |
+| Tone.js | Web Audio | Keep |
+| XState-style battle timeline | Typed state in `BattleEngine` | Keep |
+| Space Grotesk or Inter, obsidian HUD `#0B0E14` | Rajdhani, Tidewrought colors | Follows the theme vote |
+| 60 FPS | Not measured on a device | Needs a named reference phone |
+
 ## 13. Open questions
 
 1. Which phone is the 60 FPS reference device?

@@ -168,3 +168,17 @@ Where a repository did not match the brief:
 - **scottstts** targets realistic rendering, partly on WebGPU. Its FFT oceans, refraction and wide physical materials are left out, because they fit neither pixel art nor the mobile budget.
 - **MengTo** `optimize-threejs-games` is a short checklist. It does not mention instancing or `NearestFilter`. Those rules came from the other sources and the Three.js source.
 - **`BILLBOARD_FIXED_Y`** appears in none of the 14 repositories.
+
+### Second brief (2026-12-27): added sources
+
+| Source | Commit | Licence | Result |
+|---|---|---|---|
+| heydamir/unslop | `86c7e48` | CC BY 4.0 | `ui-hud` rule |
+| statelyai/skills (found in place of `statelyai/xstate-skills`) | `713b311` | MIT | One line in `battle-system` |
+| pmndrs/cannon-es | `dd971c4` | MIT | Library, not a skill. One line in `naval-engine` |
+| DeadInternetStudios/100x-engineer-skill | `34b7ad3` | MIT | Process skill. "Done is shown, not said" matches `e2e-qa` |
+| mapeditor/tiled-skills | | | Not found (clone refused) |
+| gamedev-math/rpg-balancing-skills | | | Not found |
+| easystarjs/pathfinding-skills | | | Not found |
+| tonejs/skills | | | Not found |
+| font-pool | | | No repository named. It is a font catalog service, not ingested |

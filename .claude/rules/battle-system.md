@@ -15,3 +15,4 @@ paths:
 - Formula constants live in `src/data/balance.ts`.
 - Every formula change needs a unit test at levels 1, 50 and 100.
 - Boss phases trigger on HP thresholds after the current action ends. One hit cannot skip a phase.
+- Keep one status value for mutually exclusive modes, as a discriminated union. Add a state machine library only for flows with cancellation or concurrency (from statelyai/skills `state-management`).
