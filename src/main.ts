@@ -397,6 +397,21 @@ function drawBattle(): void {
     <div class="cmds panel"><button data-act="skill" class="go wide" ${off}>${h?.skill ?? "Skill"}</button><button data-act="attack" ${off}>Attack</button><button data-act="boost" ${off}>Boost ${c.boost}</button>
     <button data-act="ult" class="wide" ${mine && me && canUltimate(me) ? "" : "disabled"}>${h?.ult ?? "Ultimate"} · 3 BP</button><button data-act="defend" ${off}>Defend</button><button data-act="item" ${off}>Heal</button><button data-act="auto" class="wide" aria-pressed="${c.auto}">${c.auto ? "Auto: on" : "Auto: off"}</button></div>`;
   paint(hud);
+  clearOfMenus();
+}
+
+/** Frames the fight inside whatever the battle menus leave open. */
+function clearOfMenus(): void {
+  const box = (sel: string) => hud.querySelector<HTMLElement>(sel)!.getBoundingClientRect();
+  const view = hud.getBoundingClientRect(), turns = box(".turns"), foes = box(".foes"), cmds = box(".cmds"), party = box(".party");
+  // on a tall phone the commands span the width, so they count against the height instead
+  const side = [foes, cmds].filter((r) => r.left - view.left > view.width / 2).map((r) => view.right - r.left);
+  engine.uncover({
+    right: Math.max(0, ...side) / view.width,
+    top: (turns.bottom - view.top) / view.height,
+    bottom: (view.bottom - party.top) / view.height,
+    halfWidth: 8.8,
+  });
 }
 
 function command(act: string): void {

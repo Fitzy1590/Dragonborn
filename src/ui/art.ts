@@ -22,7 +22,10 @@ function crop(key: string, make: () => HTMLCanvasElement, x: number, y: number, 
 }
 export const face = (id: string): HTMLCanvasElement => crop(`h:${id}`, () => heroSprite(dressed(id)).color, 15, 11, 22, 20);
 export const figure = (id: string): HTMLCanvasElement => crop(`h:${id}`, () => heroSprite(dressed(id)).color, 0, 4, 56, 56);
-export const bossFace = (id: string): HTMLCanvasElement => crop(`d:${id}`, () => dragonSprite(enemy(id).look).color, 22, 26, 44, 40);
+export function bossFace(id: string): HTMLCanvasElement {
+  const { figure, look } = enemy(id);
+  return figure ? crop(`h:${figure}`, () => heroSprite(looks(figure)).color, 15, 11, 22, 20) : crop(`d:${id}`, () => dragonSprite(look).color, 22, 26, 44, 40);
+}
 /** Fills every [data-face] / [data-figure] / [data-boss] placeholder under root. */
 export function paint(root: ParentNode): void {
   root.querySelectorAll<HTMLElement>("[data-face]").forEach((e) => e.append(face(e.dataset["face"]!)));

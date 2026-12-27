@@ -40,6 +40,8 @@ export class HD2DEngine {
   private post: ShaderPass;
   private view: View | null = null;
   private dist = 30;
+  /** Screen fractions covered by menus, and the world half-width to fit in what is left. */
+  private clear: { right: number; top: number; bottom: number; halfWidth: number } | null = null;
   private shake = 0;
   private flash = 0;
   private eye = new THREE.Vector3();
@@ -72,23 +74,33 @@ export class HD2DEngine {
     this.composer.setSize(w, h);
     this.bloom.enabled = !this.mobile;
     this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
     (this.post.uniforms["res"]!.value as THREE.Vector2).set(w * dpr, h * dpr);
     this.frameView();
   }
 
   private frameView(): void {
     const half = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    this.dist = Math.max(30, (this.view?.halfWidth ?? 10) / (half * this.camera.aspect));
+    const c = this.clear, w = this.stage.clientWidth || 1, h = this.stage.clientHeight || 1;
+    this.dist = Math.max(30, (c?.halfWidth ?? this.view?.halfWidth ?? 10) / (half * this.camera.aspect * (1 - (c?.right ?? 0))));
+    // slide the picture into the part of the screen that no menu covers
+    if (c) this.camera.setViewOffset(w, h, (c.right * w) / 2, ((c.bottom - c.top) * h) / 2, w, h);
+    else this.camera.clearViewOffset();
+    this.camera.updateProjectionMatrix();
   }
 
   show(view: View): void {
     this.view?.dispose();
     this.view = view;
+    this.clear = null;
     this.pass.scene = view.scene;
     this.bloom.strength = view.bloom;
     (this.post.uniforms["grade"]!.value as THREE.Vector3).set(...view.grade);
     this.eye.copy(view.focus);
+    this.frameView();
+  }
+
+  uncover(clear: NonNullable<HD2DEngine["clear"]>): void {
+    this.clear = clear;
     this.frameView();
   }
 
