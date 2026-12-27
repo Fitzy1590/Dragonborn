@@ -16,7 +16,7 @@ export default defineConfig({
           includeAssets: ["icon.svg"],
           manifest: {
             id: "com.fitzy.dragonborn", name: "Dragonborn: Realms of the Wyrm", short_name: "Dragonborn", display: "fullscreen", orientation: "any",
-            background_color: "#04161c", theme_color: "#06262f", icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
+            background_color: "#160e09", theme_color: "#1d130d", icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
           },
           workbox: { globPatterns: ["**/*.{js,css,html,svg,woff2}"], maximumFileSizeToCacheInBytes: 4_000_000 },
         }),

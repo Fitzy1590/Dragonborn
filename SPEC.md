@@ -242,19 +242,15 @@ Sync ships in this order, because each step works without the next:
 - AC-Q2: Heap and GPU resource counts are stable across 20 scene changes.
 - Headless Chrome in CI renders in software, so it cannot prove 60 FPS. CI checks JavaScript time and draw calls. AC-G5 is measured on real devices.
 
-## 12a. Second brief (2026-12-27), waiting on a vote
+## 12a. Second brief (2026-12-27)
 
-No code for these until Luke picks on the refreshed voting card. All are **[PROPOSED]**.
+Luke voted Option A with the Gilded Reliquary theme.
 
-| Brief asks for | Build today | Proposal |
-|---|---|---|
-| Tiled `.tmx` / JSON maps | Scenes built in code | Add a Tiled JSON loader for layers, elevation and collision |
-| A* pathfinding, NPC wandering, line of sight | NPCs stand still, monsters chase directly | Own small A*, no library |
-| `cannon-es` arcs and collisions | Closed-form arcs | Keep |
-| Tone.js | Web Audio | Keep |
-| XState-style battle timeline | Typed state in `BattleEngine` | Keep |
-| Space Grotesk or Inter, obsidian HUD `#0B0E14` | Rajdhani, Tidewrought colors | Follows the theme vote |
-| 60 FPS | Not measured on a device | Needs a named reference phone |
+- Theme: Marcellus headings, Outfit text and numbers, bronze frames, low warm sun at the Roost and Solis. Signal colors (HP, active turn, break) do not change.
+- AC-T1: Land terrain is read from Tiled JSON maps in `src/data/maps/` (`elevation` layer, optional `collision` layer). Props are still placed in code.
+- AC-T2: Townsfolk wander near home on walkable ground and stop to face the party.
+- AC-T3: Delve monsters notice the party only in line of sight, then follow it round corners with A*.
+- Kept as built: closed-form cannon arcs (no `cannon-es`), Web Audio (no Tone.js), typed battle state (no XState).
 
 ## 13. Open questions
 

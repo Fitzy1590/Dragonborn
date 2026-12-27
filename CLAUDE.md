@@ -2,7 +2,7 @@
 
 2.5D pixel-art, turn-based RPG in the browser. Three.js + TypeScript + Vite, installable PWA, no backend.
 
-Status: see `FEATURE_PROGRESS.md`. Luke picked Option A with the Tidewrought theme.
+Status: see `FEATURE_PROGRESS.md`. Luke picked Option A with the Gilded Reliquary theme.
 
 ## Read first
 - `SPEC.md`: what to build, with acceptance criteria. It is the source of truth.

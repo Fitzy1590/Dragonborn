@@ -3,6 +3,7 @@ import type { Place } from "../../data/places";
 import { Billboard, TextureOwner } from "./BillboardManager";
 import { plantSprite } from "./sprites";
 import { boxes, causticTexture, col, hash, rng, tiles, type Box } from "./materials";
+import { parseTiled, type TileMap } from "../world/tiled";
 import { liquid, weather } from "./effects";
 import { FxBoard, loadFx } from "../vfx/PixelFxBridge";
 import type { View } from "./HD2DEngine";
@@ -17,25 +18,11 @@ export interface Diorama extends View {
 
 const WATERY = new Set(["roost", "harbor", "fjords", "mines", "reef", "cathedral"]);
 
-/** Terrain heights in half-unit steps; below zero is liquid. */
-function heightAt(p: Place, x: number, z: number): number {
-  const n = hash(x, z);
-  if (p.scenery === "tavern") return 0;
-  if (p.scenery === "harbor") {
-    if (x < -5 && z > -5) return -1; // the harbour basin
-    if (z < -6) return Math.min(4, 1 + Math.floor((-z - 6) * 0.3) * 0.5);
-    return z > 8 ? -1 : 0;
-  }
-  const river = p.scenery !== "cathedral" && Math.abs(z + 5.4 + Math.sin(x * 0.42) * 1.1) < 1.15 && Math.abs(x) > 1.6;
-  if (river || z > 7.6 + Math.sin(x * 0.6)) return -1;
-  const edge = Math.max(0, Math.abs(x + 0.5) - 11.5), back = Math.max(0, -z - 6.8);
-  if (p.scenery === "cathedral") return back > 5 ? -1 : 0;
-  let h = 0;
-  if (back > 0) h = Math.floor(back * 0.62 + n * 1.3 + Math.sin(x * 0.55) * 1.1) * 0.5 + 0.5;
-  if (edge > 0) h = Math.max(h, Math.floor(edge * 0.7 + n * 1.6) * 0.5);
-  if (Math.abs(x) < 2.2 && back > 0) h = Math.min(h, Math.floor(back) * 0.25);
-  return Math.min(h, 6);
-}
+/** Terrain comes from the Tiled maps in src/data/maps; edit them in Tiled. */
+const MAPS: Record<string, TileMap> = Object.fromEntries(
+  Object.entries(import.meta.glob<unknown>("../../data/maps/*.json", { eager: true, import: "default" })).map(([path, json]) => [path.split("/").pop()!.replace(".json", ""), parseTiled(json)]),
+);
+const heightAt = (p: Place, x: number, z: number): number => MAPS[p.scenery]!.height(x, z);
 
 interface Geo { p: number[]; n: number[]; u: number[]; i: number[]; }
 const geo = (): Geo => ({ p: [], n: [], u: [], i: [] });
@@ -274,7 +261,7 @@ export function buildDiorama(place: Place): Diorama {
     focus: new THREE.Vector3(0.3, 2, -0.6),
     fog: place.fog, bloom: place.bloom, grade: place.grade, halfWidth: 10.3,
     height: H,
-    walkable: (x, z) => Math.abs(x) < 11 && z > -6.4 && z < 7 && heightAt(place, Math.floor(x), Math.floor(z)) === 0 && !solid.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r),
+    walkable: (x, z) => Math.abs(x) < 11 && z > -6.4 && z < 7 && !MAPS[place.scenery]!.blocked(Math.floor(x), Math.floor(z)) && heightAt(place, Math.floor(x), Math.floor(z)) === 0 && !solid.some(([sx, sz, r]) => Math.hypot(x - sx, z - sz) < r),
     tick(dt, t, px) {
       ticks.forEach((f) => f(dt, t, px));
       boards.forEach((b) => b.step(dt));

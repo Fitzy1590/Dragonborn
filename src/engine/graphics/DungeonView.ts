@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { generateFloor, isOpen, type Floor } from "../dungeon/DungeonGenerator";
+import { findPath, lineOfSight } from "../world/pathfinding";
 import { Billboard, TextureOwner } from "./BillboardManager";
 import { chestSprite, enemyFrames } from "./sprites";
 import { col, tiles } from "./materials";
@@ -99,7 +100,7 @@ export function buildDungeon(seed: number, depth: number, cleared: ReadonlySet<s
     const board = new Billboard(owner, enemyFrames(def, 4), { scale: p.boss ? 0.62 : def.figure ? 1.1 : 0.34, foot: def.figure ? 5 : 4, ax: 0.43, glow: 1.9 });
     board.mesh.position.set(p.x + 0.5, 0, p.z + 0.5);
     scene.add(board.mesh);
-    return { id: p.id, foes: p.foes, boss: p.boss, x: p.x + 0.5, z: p.z + 0.5, board };
+    return { id: p.id, foes: p.foes, boss: p.boss, x: p.x + 0.5, z: p.z + 0.5, board, alert: false };
   });
 
   const focus = new THREE.Vector3(floor.start.x, 1, floor.start.z);
@@ -110,15 +111,21 @@ export function buildDungeon(seed: number, depth: number, cleared: ReadonlySet<s
     hunt(dt, x, z) {
       let caught: Monster | null = null;
       for (const mon of living) {
-        const dx = x - mon.x, dz = z - mon.z, d = Math.hypot(dx, dz);
-        if (d < 6 && d > 0.01) {
-          const step = (mon.boss ? 1.2 : 2.1) * dt, nx = mon.x + (dx / d) * step, nz = mon.z + (dz / d) * step;
+        let dx = x - mon.x, dz = z - mon.z, d = Math.hypot(dx, dz);
+        const seen = d < 8 && lineOfSight((a, b) => isOpen(floor, a, b), mon, { x, z });
+        // a monster that has seen the party follows it round corners until it gets far away
+        mon.alert = seen || (mon.alert && d < 11);
+        const around = mon.alert && !seen ? findPath((a, b) => isOpen(floor, a, b), mon, { x, z })[0] : undefined;
+        if (around) { dx = around.x - mon.x; dz = around.z - mon.z; }
+        const len = Math.hypot(dx, dz);
+        if (mon.alert && len > 0.01) {
+          const step = Math.min(len, (mon.boss ? 1.2 : 2.1) * dt), nx = mon.x + (dx / len) * step, nz = mon.z + (dz / len) * step;
           if (walkable(nx, mon.z)) mon.x = nx;
           if (walkable(mon.x, nz)) mon.z = nz;
           mon.board.mesh.position.set(mon.x, 0, mon.z);
           mon.board.mesh.scale.x = dx < 0 === !!enemy(mon.foes[0]!).figure ? -1 : 1;
         }
-        if (d < (mon.boss ? 2.2 : 1.1)) caught = mon;
+        if (d < (mon.boss ? 2.2 : 1.1) && mon.alert) caught = mon;
       }
       return caught;
     },

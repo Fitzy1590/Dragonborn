@@ -11,7 +11,7 @@ States: `todo`, `doing`, `done`, `blocked`.
 | `CLAUDE.md`, `.claude/rules/`, settings, hook, agents | done |
 | `SPEC.md`, `ARCHITECTURE.md` | done |
 | `VOTING_CARD.html` | done |
-| Luke picks an option and a theme | done: Option A, Tidewrought (2026-12-26) |
+| Luke picks an option and a theme | done: Option A, Tidewrought (2026-12-26), replaced by the 2026-12-27 vote |
 
 ## Second brief (2026-12-27)
 
@@ -20,7 +20,10 @@ States: `todo`, `doing`, `done`, `blocked`.
 | Source search and rules | done: 5 named sources not found, see `ARCHITECTURE.md` section 9 |
 | Spec deltas | done: `SPEC.md` section 12a |
 | Refreshed voting card | done |
-| Luke votes again | blocked: waiting for the vote |
+| Luke votes again | done: Option A, Gilded Reliquary (2026-12-27) |
+| Gilded Reliquary theme | done |
+| Tiled JSON maps | partial: terrain only, props are placed in code |
+| Wandering townsfolk, line of sight, A* | done |
 
 ## Phase 2: build
 

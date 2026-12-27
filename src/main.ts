@@ -17,6 +17,7 @@ import { FxBoard, loadFx, timing, FX_IDS } from "./engine/vfx/PixelFxBridge";
 import { SoundEngine, sfxFor } from "./engine/audio/SoundEngine";
 import { activeUnit, autoAction, canUltimate, createBattle, step, timeline, unitById, type Action, type BattleEvent, type BattleState } from "./engine/battle/BattleEngine";
 import { advance, enemyLevel, line, objective, seaOpen } from "./engine/story/DialogueEngine";
+import { Wanderer } from "./engine/world/wander";
 import { newGame, openChest, partyMembers, reward, type GameState, type Haul } from "./engine/state";
 import { buildDungeon, dungeonLook, type Dungeon } from "./engine/graphics/DungeonView";
 import { gearLook, type Inventory } from "./engine/items/LootCraftingSystem";
@@ -26,7 +27,7 @@ import { Menu, type Tab } from "./ui/screens";
 import { esc, looks, paint, wear } from "./ui/art";
 
 type Mode = "title" | "explore" | "dialog" | "battle" | "sail" | "menu" | "result";
-interface Figure { npc: Npc; board: Billboard | Actor; bubble: HTMLElement | null; }
+interface Figure { npc: Npc; board: Billboard | Actor; bubble: HTMLElement | null; walk: Wanderer | null; }
 interface Combat {
   s: BattleState;
   foes: string[];
@@ -148,7 +149,7 @@ function enterPlace(id: string): void {
     bubble.className = `bubble ${npc.kind === "boss" || npc.kind === "mob" ? "foe" : ""}`;
     bubble.textContent = npc.kind === "talk" ? "…" : npc.kind === "boss" ? "!" : npc.label;
     if (npc.kind !== "chest") marks.append(bubble);
-    return { npc, board, bubble };
+    return { npc, board, bubble, walk: npc.kind === "talk" ? new Wanderer(npc, npc.x * 31 + npc.z * 7 + 999) : null };
   });
   // the crypt is only a battle backdrop; a save made underground resumes where the party went down
   if (id !== "crypt") game = { ...game, location: id };
@@ -223,8 +224,9 @@ function explore(dt: number): void {
     a.play(moving && gap > 0.05 ? "walk" : "idle");
   });
   if (dungeon) return delveStep();
+  stroll(dt, lead.mesh.position);
   diorama!.focus.set(lead.mesh.position.x * 0.55, 2, -0.6 + (lead.mesh.position.z) * 0.35);
-  const found = figures.map((f) => f.npc).filter((n) => !(n.kind === "chest" && game.opened.includes(n.id))).find((n) => Math.hypot(n.x - lead.mesh.position.x, n.z - lead.mesh.position.z) < (n.kind === "boss" ? 3.4 : 1.9)) ?? null;
+  const found = figures.filter((f) => !(f.npc.kind === "chest" && game.opened.includes(f.npc.id))).find((f) => Math.hypot(f.board.mesh.position.x - lead.mesh.position.x, f.board.mesh.position.z - lead.mesh.position.z) < (f.npc.kind === "boss" ? 3.4 : 1.9))?.npc ?? null;
   if (found !== near) {
     near = found;
     hud.querySelector(".prompt")?.remove();
@@ -236,6 +238,19 @@ function explore(dt: number): void {
       b.onclick = () => interact(n);
       hud.append(b);
     }
+  }
+}
+
+/** Townspeople walk their rounds, and stop to face the party when it comes close. */
+function stroll(dt: number, party: THREE.Vector3): void {
+  for (const f of figures) {
+    if (!f.walk || !(f.board instanceof Actor)) continue;
+    const p = f.board.mesh.position, close = Math.hypot(p.x - party.x, p.z - party.z) < 3;
+    const way = close ? null : f.walk.step(dt, diorama!.walkable);
+    if (way) f.board.face(way.x, way.z);
+    else if (close) f.board.face(party.x - p.x, party.z - p.z);
+    f.board.play(way ? "walk" : "idle");
+    p.set(f.walk.at.x, diorama!.height(f.walk.at.x, f.walk.at.z), f.walk.at.z);
   }
 }
 

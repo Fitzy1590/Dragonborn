@@ -31,6 +31,7 @@ src/
     graphics/HD2DEngine.ts   renderer, camera, sprites, post chain
     naval/                   sailing, water, broadsides  (built as graphics/NavalEngine.ts)
     dungeon/                 seeded floor generator, no Three.js
+    world/                   pathfinding, wandering, Tiled map reader, no Three.js
     vfx/PixelFxBridge.ts     effects and act timing
     audio/SoundEngine.ts     synthesis
     storage/SaveSyncManager.ts  saves, QR, WebRTC

@@ -25,8 +25,8 @@ export interface Place {
 export const PLACES: Record<string, Place> = {
   roost: {
     id: "roost", name: "Dragon's Roost", scenery: "roost", top: ["#5f7a5a", "#6f8a64", "#4f664c"], side: ["#5a5048", "#6b6056", "#463e38"], accent: "#a8c08a",
-    sun: ["#ffd9a0", 2.6, [-10, 12, 8]], hemi: ["#8fa8d0", "#4a3a2c", 1], fog: ["#41546a", 28, 66], points: "#ffb45a",
-    liquid: { a: "#1f4250", b: "#3f7484", c: "#d8f6ff", glow: 0.5 }, weather: "leaf", weatherColor: "#d8a04a", bloom: 0.25, grade: [1.03, 1, 0.97], music: "wild",
+    sun: ["#ffb566", 3.1, [-13, 9, 5]], hemi: ["#8fa8d0", "#4a3a2c", 1], fog: ["#8a5440", 28, 70], points: "#ffb45a",
+    liquid: { a: "#1f4250", b: "#3f7484", c: "#d8f6ff", glow: 0.5 }, weather: "leaf", weatherColor: "#d8a04a", bloom: 0.3, grade: [1.07, 1, 0.92], rays: "#ffcf8a", music: "wild",
   },
   solis: {
     id: "solis", name: "Port Reginald, Solis", scenery: "harbor", top: ["#b98f5e", "#c99f6c", "#a77f52"], side: ["#8a6240", "#9b7049", "#734f35"], accent: "#e2c08a",

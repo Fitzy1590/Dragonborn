@@ -20,7 +20,7 @@ const kingdom = (ruler: string, look: string, tree: string, boss: string, bossNa
   { id: tree, kind: "talk", label: ruler, look, tree, x: 1.5, z: -2.5, until: gate },
   { id: `${tree}-boss`, kind: "boss", label: bossName, foes: [boss], x: 6.5, z: -3.5, anyOf: gate, until: [crest] },
   { id: "forge", kind: "forge", label: "Dragon Forge", look: "merchant", x: 7, z: 2.5 },
-  { id: "whelps", kind: "mob", label: "Ashen Whelps", foes: ["whelp", "whelp"], x: 5, z: 2.5 },
+  { id: "whelps", kind: "mob", label: "Ashen Whelps", foes: ["whelp", "whelp"], x: 4, z: 0.5 },
   { id: "ship", kind: "ship", label: "The Wyrmwing", x: -3.5, z: 0.5 },
 ];
 

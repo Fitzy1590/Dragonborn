@@ -165,7 +165,7 @@ describe("forge and saves", () => {
 
 describe("boundaries", () => {
   it("logic modules import no Three.js or DOM modules", () => {
-    for (const dir of ["battle", "story", "items", "dungeon"])
+    for (const dir of ["battle", "story", "items", "dungeon", "world"])
       for (const f of readdirSync(`src/engine/${dir}`)) expect(readFileSync(`src/engine/${dir}/${f}`, "utf8")).not.toMatch(/from "(three|pixelfx)|document\.|window\./);
   });
 });
