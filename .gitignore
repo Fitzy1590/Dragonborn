@@ -7,3 +7,4 @@ dist/
 dist-single/
 test-results/
 playwright-report/
+dist-test/

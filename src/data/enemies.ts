@@ -14,6 +14,8 @@ export interface EnemyDef {
   attack: string;
   attackFx: string;
   drop: { material: string; count: number } | null;
+  /** Drawn on the hero rig instead of as a dragon. */
+  figure?: string;
 }
 type Pair = readonly [number, number];
 export interface DragonLook {
@@ -43,6 +45,10 @@ export const ENEMIES: Record<string, EnemyDef> = Object.fromEntries(
     boss("abyssal", "Abyssal Leviathan", ["lightning", "spear", "staff"], 6, { hide: "#2b6a78", belly: "#a8e0c8", wing: "#7a3f8c", horn: "#ffc7b0", glow: "#54f0d0", eye: "#ffef9a", fins: 1 }, "Riptide", "water/wave-crash", "Storm Teeth"),
     boss("bahamut", "Void Wyrm-King Bahamut", ["sword", "spear", "staff", "fire", "ice", "lightning"], 8, { hide: "#4c4660", belly: "#a59cc0", wing: "#7b2fd0", horn: "#e8ddff", eye: "#ff66ff", glow: "#b96bff", spikes: 1 }, "Eclipse Nova", "shadow/dark-explosion", null),
     mob("whelp", "Ashen Whelp", ["ice", "sword"], { hide: "#7a4a34", belly: "#e0c48a", wing: "#8f2f2a", horn: "#f2e4bc", eye: "#ffe27a" }),
+    { ...mob("skeleton", "Barrow Skeleton", ["staff", "fire"], { hide: "#888", belly: "#ccc", wing: "#555", horn: "#eee", eye: "#f00" }), attack: "Rusty Edge", attackFx: "melee/sword-slash", figure: "skeleton" },
+    { ...mob("cultist", "Wyrm Cultist", ["sword", "lightning"], { hide: "#525", belly: "#747", wing: "#313", horn: "#eee", eye: "#f00" }), attack: "Hex Bolt", attackFx: "arcane/arcane-missiles", figure: "cultist" },
+    { ...mob("brute", "Cave Brute", ["spear", "ice"], { hide: "#575", belly: "#797", wing: "#353", horn: "#eee", eye: "#f00" }), attack: "Cleave", attackFx: "melee/heavy-cleave", figure: "brute" },
+    boss("bonelord", "The Bone Wyrm", ["staff", "fire", "spear"], 5, { hide: "#b8b0a0", belly: "#6a5a70", wing: "#4a3a5a", horn: "#fff6e0", eye: "#6affd0", glow: "#54f0d0", spikes: 1 }, "Grave Breath", "shadow/shadow-flames", "Frost Core Shards"),
     mob("serpent", "Reef Serpent", ["lightning", "spear"], { hide: "#3c8a8c", belly: "#cdeede", wing: "#2a5a78", horn: "#e8fff8", eye: "#ffd23f", fins: 1 }),
   ].map((e) => [e.id, e]),
 );

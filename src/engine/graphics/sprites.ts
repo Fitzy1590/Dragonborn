@@ -1,4 +1,4 @@
-import type { DragonLook } from "../../data/enemies";
+import type { DragonLook, EnemyDef } from "../../data/enemies";
 // Pixel sprites from code: capsules lit per pixel, quantised to a short ramp and inked.
 // Each sprite also gets a normal map, so the diorama's lights shape it.
 
@@ -99,6 +99,7 @@ export class Raster {
 // ---- the 15 heroes: one body, dressed by data
 const SK = { fair: "#e8b48e", tan: "#c98d62", deep: "#8a5638", pale: "#dcc3c4", bone: "#b9b3c9" };
 export interface Look {
+  metal?: string; glowing?: boolean;
   id: string; wp: string; skin: string; hair: string; style: string; body: string; trim: string; legs: string;
   cape?: string; robe?: number; plate?: number; shield?: string; halo?: string; gem?: string; wide?: number;
 }
@@ -164,20 +165,21 @@ export function heroSprite(h: Look, { b = 0, a = 0, w = 0, hurt = 0, win = 0, ba
   R.cap(24 + W * 0.6 + lean, 26 - up, -2, 2.8, fx, fy, -2, 2.3, body); R.cap(fx, fy, 0, 2.2, fx, fy, 0, 2.2, skin);
   R.cap(sx, sy, 8, 3 + W * 0.3, hxx, hyy, 9, 2.4, body); R.cap(hxx, hyy, 10, 2.3, hxx, hyy, 10, 2.3, skin);
   if (h.plate) R.cap(sx - 0.5, sy - 1, 11, 3.8 + W * 0.4, sx, sy, 11, 3.6 + W * 0.4, trim);
+  const STEEL_W = h.metal ? ramp(h.metal, 0.8) : STEEL, wg = h.glowing ? 1 : 0;
   const X = hxx, Y = hyy, aim = (len: number, r0: number, r1: number, rp: Ramp, th: number, z = 9, g = 0) => R.cap(X, Y, z, r0, X + Math.cos(th) * len, Y + Math.sin(th) * len, z, r1, rp, g);
   const T = -0.95 + a * 1.05 - win * 0.6 + hurt * 0.8; // weapon angle: up at rest, forward in the strike
   switch (h.wp) {
-    case "greatsword": aim(5, 1.2, 1, WOOD, T + Math.PI); aim(26, 2.5, 1.5, STEEL, T, 7); R.cap(X + Math.cos(T) * 3 - Math.sin(T) * 4, Y + Math.sin(T) * 3 + Math.cos(T) * 4, 10, 1.3, X + Math.cos(T) * 3 + Math.sin(T) * 4, Y + Math.sin(T) * 3 - Math.cos(T) * 4, 10, 1.3, GOLD); break;
-    case "rapier": aim(23, 1, 0.7, STEEL, T); R.cap(X + 2, Y - 2, 11, 2.4, X + 2, Y - 2, 11, 2.4, GOLD); break;
-    case "daggers": aim(11, 1.5, 0.7, STEEL, T); R.cap(fx, fy, -1, 1.4, fx + 10, fy - 6 + a * 5, -1, 0.7, STEEL); break;
-    case "staff": case "wand": { const n = h.wp === "wand" ? 11 : 24; aim(n, 1.1, 1.1, WOOD, T - 0.35); if (h.wp === "staff") aim(15, 1.1, 1, WOOD, T - 0.35 + Math.PI); const gx = X + Math.cos(T - 0.35) * (n + 2), gy = Y + Math.sin(T - 0.35) * (n + 2); R.cap(gx, gy, 12, 3, gx, gy, 12, 3, ramp(h.gem ?? "#ffffff", 0.9), 1); break; }
+    case "greatsword": aim(5, 1.2, 1, WOOD, T + Math.PI); aim(26, 2.5, 1.5, STEEL_W, T, 7, wg); R.cap(X + Math.cos(T) * 3 - Math.sin(T) * 4, Y + Math.sin(T) * 3 + Math.cos(T) * 4, 10, 1.3, X + Math.cos(T) * 3 + Math.sin(T) * 4, Y + Math.sin(T) * 3 - Math.cos(T) * 4, 10, 1.3, GOLD); break;
+    case "rapier": aim(23, 1, 0.7, STEEL_W, T, 9, wg); R.cap(X + 2, Y - 2, 11, 2.4, X + 2, Y - 2, 11, 2.4, GOLD); break;
+    case "daggers": aim(11, 1.5, 0.7, STEEL_W, T, 9, wg); R.cap(fx, fy, -1, 1.4, fx + 10, fy - 6 + a * 5, -1, 0.7, STEEL_W); break;
+    case "staff": case "wand": { const n = h.wp === "wand" ? 11 : 24; aim(n, 1.1, 1.1, WOOD, T - 0.35); if (h.wp === "staff") aim(15, 1.1, 1, WOOD, T - 0.35 + Math.PI); const gx = X + Math.cos(T - 0.35) * (n + 2), gy = Y + Math.sin(T - 0.35) * (n + 2); R.cap(gx, gy, 12, 3, gx, gy, 12, 3, ramp(h.metal ?? h.gem ?? "#ffffff", 0.9), 1); break; }
     case "mace": aim(13, 1.1, 1.1, WOOD, T); R.cap(X + Math.cos(T) * 15, Y + Math.sin(T) * 15, 11, 3.6, X + Math.cos(T) * 15, Y + Math.sin(T) * 15, 11, 3.6, GOLD); break;
-    case "spear": aim(22, 1, 1, WOOD, T + 0.15); aim(16, 1, 0.9, WOOD, T + 0.15 + Math.PI); { const t = T + 0.15; R.cap(X + Math.cos(t) * 21, Y + Math.sin(t) * 21, 11, 2.7, X + Math.cos(t) * 30, Y + Math.sin(t) * 30, 11, 0.6, STEEL); } break;
-    case "axes": for (const [ax, ay, z] of [[X, Y, 10], [fx, fy, -1]] as [number, number, number][]) { const t = T + 0.1; R.cap(ax, ay, z, 1.1, ax + Math.cos(t) * 13, ay + Math.sin(t) * 13, z, 1.1, WOOD); const mx = ax + Math.cos(t) * 11, my = ay + Math.sin(t) * 11; R.cap(mx, my, z + 2, 2, mx - Math.sin(t) * 5, my + Math.cos(t) * 5, z + 2, 4.4, STEEL); } break;
-    case "scythe": aim(24, 1.1, 1.1, WOOD, T - 0.4); aim(14, 1.1, 1, WOOD, T - 0.4 + Math.PI); { const t = T - 0.4, gx = X + Math.cos(t) * 24, gy = Y + Math.sin(t) * 24; R.cap(gx, gy, 11, 2, gx + 9, gy, 11, 2, STEEL); R.cap(gx + 9, gy, 11, 2, gx + 16, gy + 6, 11, 0.7, STEEL); } break;
-    case "hammer": aim(17, 1.4, 1.4, WOOD, T); { const gx = X + Math.cos(T) * 18, gy = Y + Math.sin(T) * 18; R.cap(gx + Math.sin(T) * 5, gy - Math.cos(T) * 5, 11, 4.6, gx - Math.sin(T) * 5, gy + Math.cos(T) * 5, 11, 4.6, STEEL); } break;
+    case "spear": aim(22, 1, 1, WOOD, T + 0.15); aim(16, 1, 0.9, WOOD, T + 0.15 + Math.PI); { const t = T + 0.15; R.cap(X + Math.cos(t) * 21, Y + Math.sin(t) * 21, 11, 2.7, X + Math.cos(t) * 30, Y + Math.sin(t) * 30, 11, 0.6, STEEL_W); } break;
+    case "axes": for (const [ax, ay, z] of [[X, Y, 10], [fx, fy, -1]] as [number, number, number][]) { const t = T + 0.1; R.cap(ax, ay, z, 1.1, ax + Math.cos(t) * 13, ay + Math.sin(t) * 13, z, 1.1, WOOD); const mx = ax + Math.cos(t) * 11, my = ay + Math.sin(t) * 11; R.cap(mx, my, z + 2, 2, mx - Math.sin(t) * 5, my + Math.cos(t) * 5, z + 2, 4.4, STEEL_W); } break;
+    case "scythe": aim(24, 1.1, 1.1, WOOD, T - 0.4); aim(14, 1.1, 1, WOOD, T - 0.4 + Math.PI); { const t = T - 0.4, gx = X + Math.cos(t) * 24, gy = Y + Math.sin(t) * 24; R.cap(gx, gy, 11, 2, gx + 9, gy, 11, 2, STEEL_W); R.cap(gx + 9, gy, 11, 2, gx + 16, gy + 6, 11, 0.7, STEEL_W); } break;
+    case "hammer": aim(17, 1.4, 1.4, WOOD, T); { const gx = X + Math.cos(T) * 18, gy = Y + Math.sin(T) * 18; R.cap(gx + Math.sin(T) * 5, gy - Math.cos(T) * 5, 11, 4.6, gx - Math.sin(T) * 5, gy + Math.cos(T) * 5, 11, 4.6, STEEL_W); } break;
     case "cannon": R.cap(X - 3, Y, 11, 2.6, X + 13, Y - 4 + a * 3, 11, 3.6, ramp("#8a6a3c", 0.7)); R.cap(X + 13, Y - 4 + a * 3, 12, 3, X + 14, Y - 4 + a * 3, 12, 2.6, ramp("#b9e04a", 0.8), 1); break;
-    case "bow": for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, v = (i - 3) / 4; if (i < 8) R.cap(fx + 5 - u * u * 6, fy - 3 + u * 14, 10, 1.3, fx + 5 - v * v * 6, fy - 3 + v * 14, 10, 1.3, WOOD); } R.cap(fx - 8 * a, fy - 3, 9, 0.7, fx + 10, fy - 3, 11, 0.7, STEEL); break;
+    case "bow": for (let i = 0; i < 9; i++) { const u = (i - 4) / 4, v = (i - 3) / 4; if (i < 8) R.cap(fx + 5 - u * u * 6, fy - 3 + u * 14, 10, 1.3, fx + 5 - v * v * 6, fy - 3 + v * 14, 10, 1.3, WOOD); } R.cap(fx - 8 * a, fy - 3, 9, 0.7, fx + 10, fy - 3, 11, 0.7, STEEL_W); break;
     case "book": R.poly([[X + 1, Y - 9], [X + 13, Y - 11], [X + 13, Y - 2], [X + 1, Y]], 14, ramp("#7a5a2e"), 0.55); R.poly([[X + 2, Y - 8], [X + 12, Y - 10], [X + 12, Y - 3], [X + 2, Y - 1]], 15, ramp("#efe3bd"), (x) => (Math.abs(x - X - 7) < 1 ? 0.25 : 0.7), 0.25); break;
     case "lute": R.cap(X + 3, Y - 1, 12, 6, X + 5, Y - 3, 12, 5, ramp("#a9642c")); R.cap(X + 7, Y - 5, 13, 1.3, X + 18, Y - 14, 13, 1.2, WOOD); R.cap(X + 4, Y - 2, 17, 1.5, X + 4, Y - 2, 17, 1.5, DARK); break;
     case "astrolabe": for (let i = 0; i < 44; i++) { const t = (i / 44) * 6.283, gx = X + 8, gy = Y - 10; R.dot(Math.round(gx + Math.cos(t) * 8), Math.round(gy + Math.sin(t) * 8), 18, "#e8d08a", 0.5); R.dot(Math.round(gx + Math.cos(t) * 8), Math.round(gy + Math.sin(t) * 3), 19, "#cbb8ff", 1); } R.cap(X + 8, Y - 10, 18, 2.6, X + 8, Y - 10, 18, 2.6, ramp("#cbb8ff", 0.9), 1); break;
@@ -267,9 +269,52 @@ export function plantSprite(kind: "pine" | "cypress" | "dead" | "coral", seed: n
 export function lookFor(id: string): Look {
   return LOOKS.find((l) => l.id === id) ?? LOOKS[0]!;
 }
+/** Animation frames for any enemy: a dragon, or a figure on the hero rig facing left. */
+export function enemyFrames(d: EnemyDef, n: number): Baked[] {
+  const look = d.figure ? NPCS[d.figure] : null;
+  return Array.from({ length: n }, (_, i) => {
+    const s = Math.sin((i / n) * 6.283);
+    return look ? mirror(heroSprite(look, { b: s > 0 ? 1 : 0 })) : dragonSprite(d.look, { f: s, s: s * 0.6 });
+  });
+}
+/** Flips a figure to face the party. Normals flip with it, so the light stays right. */
+function mirror(b: Baked): Baked {
+  const flip = (c: HTMLCanvasElement, normal: boolean): HTMLCanvasElement => {
+    const out = document.createElement("canvas");
+    out.width = c.width;
+    out.height = c.height;
+    const g = out.getContext("2d")!;
+    g.translate(c.width, 0);
+    g.scale(-1, 1);
+    g.drawImage(c, 0, 0);
+    if (normal) {
+      const d = g.getImageData(0, 0, c.width, c.height);
+      for (let i = 0; i < d.data.length; i += 4) d.data[i] = 255 - d.data[i]!;
+      g.putImageData(d, 0, 0);
+    }
+    return out;
+  };
+  return { color: flip(b.color, false), normal: flip(b.normal, true), glow: flip(b.glow, false) };
+}
+/** A small treasure chest, shut or open. */
+export function chestSprite(open: boolean): Baked {
+  const R = new Raster(32, 30), wood = ramp("#8a5a2e"), band = ramp("#e0b04a", 0.8), dark = ramp("#2a1a10");
+  R.poly([[5, 15], [27, 15], [27, 27], [5, 27]], 1, wood, (_x, y) => 0.7 - (y - 15) / 30);
+  if (open) {
+    R.poly([[6, 4], [26, 4], [27, 11], [5, 11]], 0, wood, 0.35);
+    R.poly([[6, 11], [26, 11], [27, 16], [5, 16]], 2, dark, 0.4);
+    for (let x = 8; x < 25; x += 2) R.dot(x, 14 - (x % 4 === 0 ? 1 : 0), 6, "#ffe27a", 1);
+  } else R.poly([[7, 8], [25, 8], [28, 16], [4, 16]], 2, wood, (_x, y) => 0.85 - (y - 8) / 20);
+  for (const x of [8, 23]) R.poly([[x, open ? 15 : 8], [x + 2, open ? 15 : 8], [x + 2, 27], [x, 27]], 4, band, 0.6);
+  R.poly([[14, 15], [19, 15], [19, 20], [14, 20]], 5, band, 0.8, open ? 0 : 0.6);
+  return R.bake();
+}
 /** Townsfolk reuse the hero rig with plainer dress. */
 export const NPCS: Record<string, Look> = {
-  shipwright: { id: "shipwright", wp: "hammer", skin: "#c98d62", hair: "#b9b4ac", style: "beard", body: "#5d6a4a", trim: "#caa46a", legs: "#3b342c" },
+  skeleton: { id: "skeleton", wp: "rapier", skin: "#d8d2c0", hair: "#d8d2c0", style: "bald", body: "#5a5248", trim: "#8a8070", legs: "#c8c0ac", metal: "#8a6a4a" },
+  cultist: { id: "cultist", wp: "staff", skin: "#b9b3c9", hair: "#2a1838", style: "hood", body: "#4a1f3a", trim: "#ff5a7a", legs: "#24101c", robe: 1, gem: "#ff5a7a" },
+  brute: { id: "brute", wp: "axes", skin: "#6f8a5a", hair: "#2a2418", style: "beard", body: "#4a3a2a", trim: "#8a7a5e", legs: "#32281e", wide: 3 },
+  shipwright: { id: "shipwright", wp: "staff", gem: "#ffb45a", skin: "#c98d62", hair: "#b9b4ac", style: "beard", body: "#5d6a4a", trim: "#caa46a", legs: "#3b342c" },
   reginald: { id: "reginald", wp: "mace", skin: "#e8b48e", hair: "#d8d0c0", style: "beard", body: "#b8862f", trim: "#fff0c4", legs: "#7a2f3a", cape: "#a3202c", robe: 1 },
   freya: { id: "freya", wp: "spear", skin: "#e8b48e", hair: "#f0ede6", style: "long", body: "#3f5f8a", trim: "#e2f2ff", legs: "#2a3c5a", cape: "#d9ecf5", plate: 1 },
   orsa: { id: "orsa", wp: "axes", skin: "#8a5638", hair: "#2d2420", style: "bun", body: "#6a5444", trim: "#8a7a5e", legs: "#3a302a" },

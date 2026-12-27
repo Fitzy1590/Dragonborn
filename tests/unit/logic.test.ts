@@ -151,7 +151,7 @@ describe("forge and saves", () => {
     expect(parsePayload(code.slice(0, -4)).ok).toBe(false);
     expect(parsePayload("x".repeat(70_000)).ok).toBe(false);
     expect(parsePayload(toPayload({ ...g, level: 999 })).ok).toBe(false);
-    expect(parsePayload(toPayload({ ...g, schemaVersion: 2 as 1 })).ok).toBe(false);
+    expect(parsePayload(toPayload({ ...g, schemaVersion: 3 as 2 })).ok).toBe(false);
     expect(parsePayload(toPayload({ ...g, extra: 1 } as typeof g)).ok).toBe(false);
   });
   it("falls back to the previous save when the newest is corrupt", async () => {
@@ -165,7 +165,7 @@ describe("forge and saves", () => {
 
 describe("boundaries", () => {
   it("logic modules import no Three.js or DOM modules", () => {
-    for (const dir of ["battle", "story", "items"])
+    for (const dir of ["battle", "story", "items", "dungeon"])
       for (const f of readdirSync(`src/engine/${dir}`)) expect(readFileSync(`src/engine/${dir}/${f}`, "utf8")).not.toMatch(/from "(three|pixelfx)|document\.|window\./);
   });
 });

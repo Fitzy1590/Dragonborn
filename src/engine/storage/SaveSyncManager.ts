@@ -57,6 +57,8 @@ export function parsePayload(payload: string): ImportResult {
 
 export function parseSave(json: unknown): ImportResult {
   const version = typeof json === "object" && json && "schemaVersion" in json ? json.schemaVersion : 0;
+  // v1 had no chests or dungeon
+  if (version === 1) return parseSave({ ...(json as object), schemaVersion: 2, opened: [], deepest: 0 });
   if (typeof version === "number" && version > SCHEMA_VERSION) return { ok: false, error: "This save is from a newer version of the game." };
   const r = SaveSchema.safeParse(json);
   return r.success ? { ok: true, state: r.data } : { ok: false, error: "This save does not match the game's format." };

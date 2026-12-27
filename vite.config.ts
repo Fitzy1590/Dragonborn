@@ -12,6 +12,7 @@ export default defineConfig({
     : [
         VitePWA({
           registerType: "prompt",
+          injectRegister: false,
           includeAssets: ["icon.svg"],
           manifest: {
             id: "com.fitzy.dragonborn", name: "Dragonborn: Realms of the Wyrm", short_name: "Dragonborn", display: "fullscreen", orientation: "any",
