@@ -4,3 +4,6 @@ dist/
 *.jks
 *.keystore
 *.p12
+dist-single/
+test-results/
+playwright-report/
