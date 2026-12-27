@@ -23,7 +23,8 @@ declare global {
       effects(): number;
       loadEffect(id: string): Promise<string>;
       delve(depth: number): void;
-      floor(): { chests: { x: number; z: number; opened: boolean }[]; monsters: number; stairs: { x: number; z: number } } | null;
+      calm(): void;
+      floor(): { chests: { x: number; z: number; opened: boolean }[]; monsters: { x: number; z: number }[]; stairs: { x: number; z: number } } | null;
     };
   }
 }
@@ -185,14 +186,25 @@ test("every kingdom boss and Bahamut can be beaten and the story ends", async ({
 });
 
 test("delve: chests, monsters, stairs, forge upgrades and gear on the sprite", async ({ page }) => {
+  test.setTimeout(600_000);
   await page.getByRole("button", { name: "New journey" }).click();
   await mode(page, "explore");
-  await page.evaluate(() => window.__game.warp("solis", [], 20));
+  await page.evaluate(() => window.__game.warp("solis", [], 40));
   await page.evaluate(() => window.__game.delve(2));
   await mode(page, "explore");
   await frames(page, 10);
   await shot(page, "delve-start");
   const floor = (await page.evaluate(() => window.__game.floor()))!;
+  const foe = floor.monsters[0]!;
+  await page.evaluate(([x, z]) => { window.__game.speed(20); window.__game.place(x!, z!); }, [foe.x, foe.z]);
+  await mode(page, "battle");
+  await page.getByRole("button", { name: "Auto: off" }).click();
+  await finished(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await mode(page, "explore");
+  expect((await page.evaluate(() => window.__game.floor()))!.monsters.length).toBe(floor.monsters.length - 1);
+  // the rest of the run checks chests and stairs, so nothing may give chase
+  await page.evaluate(() => { window.__game.speed(1); window.__game.calm(); });
   const chest = floor.chests[0]!;
   await page.evaluate(([x, z]) => window.__game.place(x!, z!), [chest.x, chest.z]);
   await expect.poll(async () => (await page.evaluate(() => window.__game.floor()))!.chests[0]!.opened, { timeout: 60_000 }).toBe(true);

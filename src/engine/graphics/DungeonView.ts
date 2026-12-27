@@ -59,7 +59,7 @@ export function buildDungeon(seed: number, depth: number, cleared: ReadonlySet<s
   scene.add(ground, walls);
 
   // one lantern travels with the party; a fixed handful of lights move to the nearest torches
-  const lantern = new THREE.PointLight("#ffe0b0", 26, 11, 1.5);
+  const lantern = new THREE.PointLight("#ffe0b0", 11, 11, 1.5);
   scene.add(lantern);
   const lamps = Array.from({ length: 4 }, () => {
     const l = new THREE.PointLight(look.light, 34, 9, 1.6);

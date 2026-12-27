@@ -2,14 +2,14 @@
 
 2.5D pixel-art, turn-based RPG in the browser. Three.js + TypeScript + Vite, installable PWA, no backend.
 
-Status: see `FEATURE_PROGRESS.md`. No `src/` code until Luke picks an option on `VOTING_CARD.html`.
+Status: see `FEATURE_PROGRESS.md`. Luke picked Option A with the Tidewrought theme.
 
 ## Read first
 - `SPEC.md`: what to build, with acceptance criteria. It is the source of truth.
 - `ARCHITECTURE.md`: modules, boundaries, budgets, decisions.
 - `.claude/rules/*.md` load by path. Do not copy their content here.
 
-## Commands (exist from Phase 2)
+## Commands
 - `npm run dev`, `npm run build`, `npm run typecheck`
 - `npm test` for unit tests, `npm run e2e` for Playwright
 

@@ -170,6 +170,25 @@ Elements outside the six still deal damage and apply statuses. They do not remov
 - AC-I2: Crafting never consumes materials without granting the item.
 - AC-I3: Reloading a save does not change a loot roll.
 
+### 7.1 Chests, upgrades and worn gear
+
+- Every land scene except the tavern has two chests. A chest pays out once per save.
+- A dropped item has a rarity (Common, Magic, Rare, Legendary), an item level and 0 to 3 extra stats.
+- Any owned item can be upgraded to +5. Each level adds 15% to its stats and costs gold, plus a material from +4.
+- The bag holds 60 items. Drops beyond that are sold.
+- AC-I4: Opening a chest, reloading and opening it again pays nothing.
+- AC-I5: Equipping or upgrading changes the hero's stats shown in the party menu.
+- AC-I6: The equipped weapon, armour and shield change the hero's sprite in the world, in battle and in portraits.
+
+### 7.2 The Delve
+
+- A dungeon entrance stands in each outdoor land scene except the cathedral.
+- Floors are generated from a seed: rooms, corridors, torches, roaming monsters, chests and stairs. Every third floor has a boss.
+- Monsters chase the party when close. Item level rises with depth. The save records the deepest floor reached.
+- AC-D1: The same seed and depth give the same floor.
+- AC-D2: Stairs, chests and monsters are always reachable.
+- AC-D3: Leaving or losing returns the party to the place it entered from.
+
 ## 8. Visual effects
 
 **[BRIEF]** `patch-gg/pixelfx` effects and attack chains: wind-up, strike, freeze on impact, target hit, recovery.

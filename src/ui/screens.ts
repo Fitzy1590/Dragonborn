@@ -152,7 +152,7 @@ export class Menu {
       <rect width="800" height="460" fill="#d9c394"/><rect x="14" y="14" width="772" height="432" fill="#9db6b4" stroke="#6b4a24" stroke-width="3"/>
       ${PORTS.map((p) => { const c = xy(p.x, p.z); return `<path d="M${c.x - 62} ${c.y - 6}q20 -46 66 -36t58 30q-4 30 -62 30t-62 -24z" fill="#cdb27c" stroke="#8a6a3a" stroke-width="2"/><circle cx="${c.x}" cy="${c.y}" r="6" fill="#0b8f9c"/><text x="${c.x}" y="${c.y - 16}" text-anchor="middle">${PLACES[p.id]!.name}</text>`; }).join("")}
       <path d="M${ship.x - 12} ${ship.y}h24l-6 9h-12zM${ship.x} ${ship.y - 20}l11 17h-11z" fill="#8f2f2a"/>
-      <text x="400" y="34" text-anchor="middle">World Map of Aethelgard</text></svg>
+      <text x="160" y="34" text-anchor="middle">World Map of Aethelgard</text></svg>
       <p class="dim">The red ship marks where the Wyrmwing lies.</p>`;
   }
 

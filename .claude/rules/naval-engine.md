@@ -1,6 +1,7 @@
 ---
 paths:
-  - "src/engine/naval/**"
+  - "src/engine/graphics/NavalEngine.ts"
+  - "src/data/sea.ts"
   - "src/shaders/water/**"
 ---
 

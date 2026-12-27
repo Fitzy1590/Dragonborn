@@ -11,19 +11,26 @@ States: `todo`, `doing`, `done`, `blocked`.
 | `CLAUDE.md`, `.claude/rules/`, settings, hook, agents | done |
 | `SPEC.md`, `ARCHITECTURE.md` | done |
 | `VOTING_CARD.html` | done |
-| Luke picks an option and a theme | Option A picked 2026-12-26. Blocked: theme not named yet |
+| Luke picks an option and a theme | done: Option A, Tidewrought (2026-12-26) |
 
 ## Phase 2: build
 
-Order and reasons are in `ARCHITECTURE.md`, section 8.
+"done" means built and exercised by the unit or browser tests, not that every acceptance criterion has its own test. "partial" names the gap.
 
-| Step | Spec | State |
+| Area | Spec | State |
 |---|---|---|
-| 1. Scaffold, renderer, diorama, post chain | AC-G1 to G5 | todo |
-| 2. Battle engine, 4 heroes, Rogue Drake | AC-B1 to B4 | todo |
-| 3. Overworld, dialogue, prologue | AC-S2 | todo |
-| 4. Saves, paste and QR sync, offline | AC-P1 to P5 | todo |
-| 5. Sailing and landing | AC-N1 to N4 | todo |
-| 6. First kingdom, forge, loot | AC-I1 to I3 | todo |
-| 7. Remaining heroes and kingdoms | AC-H1 to H3, S1, S3 | todo |
-| 8. Finale, WebRTC, score, release checks | AC-A1, A2, Q1, Q2 | todo |
+| Diorama renderer and post chain | AC-G1 to G5 | partial: frame rate not measured on a real device |
+| Sprites and animation | | partial: code-drawn art, 4 drawn facings mirrored to 8 directions, lower detail than the mock visuals |
+| Effects (pixelfx) | | partial: all 244 load by id, only a curated set is wired to skills |
+| Break and Boost battle, bosses | AC-B1 to B4 | done |
+| 15 heroes and skill trees | AC-H1 to H3 | done |
+| Dialogue, four kingdoms, finale | AC-S1 to S3 | done |
+| Sailing and sea battles | AC-N1 to N4 | done |
+| Equipment, Dragon Forge, upgrades | AC-I1 to I5 | done |
+| Chests and loot drops | AC-I4 | done |
+| Gear shown on the sprite | AC-I6 | done |
+| The Delve (random dungeons) | AC-D1 to D3 | done |
+| Saves, save code, QR, WebRTC | AC-P1 to P5 | partial: no animated multi-part QR, WebRTC not tested between two devices |
+| Offline install (PWA) | | partial: built, install not tested on a phone |
+| Synth audio | AC-A1, A2 | partial: not judged by ear |
+| Browser test bot | AC-Q1, Q2 | done |

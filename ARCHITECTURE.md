@@ -29,7 +29,8 @@ src/
     story/DialogueEngine.ts  pure logic
     items/LootCraftingSystem.ts  pure logic
     graphics/HD2DEngine.ts   renderer, camera, sprites, post chain
-    naval/                   sailing, water, broadsides
+    naval/                   sailing, water, broadsides  (built as graphics/NavalEngine.ts)
+    dungeon/                 seeded floor generator, no Three.js
     vfx/PixelFxBridge.ts     effects and act timing
     audio/SoundEngine.ts     synthesis
     storage/SaveSyncManager.ts  saves, QR, WebRTC
