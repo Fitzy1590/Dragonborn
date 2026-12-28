@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!-- Built by tollmere/tools/voting-card. Edit the sources there, not this file.
+     Contains three.js (MIT), pixelfx (MIT) and fonts under the SIL Open Font License. See tollmere/THIRD_PARTY.md. -->
+<html lang="en"><head><meta charset="utf-8"><title>Tollmere voting card</title>
+<meta name="claude:search" content="A voting card for Tollmere: The Long Hush, an original 2.5D pixel-art role-playing game about a school of magic built around its bells. It shows four switchable house themes as live duel and broom-sport dioramas, compares a full build with a flat 2D one, lists ten heroes, plays the main theme and produces a line of text to copy as the vote.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>/*CSS*/</style></head><body>
+<header><h1>Tollmere: The Long Hush</h1><div id="views" role="group" aria-label="Scene"><button data-v="duel" aria-pressed="true">Duel</button><button data-v="flight" aria-pressed="false">Steeplering</button></div></header>
+<main>
+<section id="stage" aria-label="Live mock-up"><canvas id="gl"></canvas><img id="still" alt="Still image of the selected theme"><p id="nogl" hidden>WebGL is off in this browser, so these are still images.</p><div id="hud"></div></section>
+<ul id="themes" aria-label="House themes"></ul>
+<section class="about"><div><div class="nameline"><i id="t-crest"></i><h2 id="t-name"></h2></div><p id="t-line"></p><p id="t-pair"></p></div>
+<dl><dt>Castle light</dt><dd id="t-sky"></dd><dt>Type</dt><dd id="t-type"></dd><dt>HUD</dt><dd id="t-hud"></dd><dt>Trade-off</dt><dd id="t-cost"></dd></dl></section>
+<section class="story"><div><h2>A school that keeps the world loud</h2><p>Tollmere Castle stands on the tidal flats, and its five bells hold back the Hush, a silence that eats names. The great bell has been missing for a century. This winter the other four crack.</p><p>Recast them in any order. Then decide whether the fifth should ever ring again, once you learn what it was cast to drown out.</p></div>
+<div><h3>The main theme has a hole in it</h3><p>Five bells ring a changing pattern, and the fifth is silent every time its turn comes round. In the finale it either sounds or it does not. It is original music, made in the browser with no audio file.</p><button id="tune">Play the main theme</button></div></section>
+<section class="crew"><h2>Ten heroes</h2><p>Each one starts in one discipline and carries one element. All ten can learn all three disciplines: Voice shatters Form, Form fills Still, and Still swallows Voice.</p><ul id="roster"></ul></section>
+<section class="map"><h2>The Sand Plate</h2><p>A brass tray of sand that jumps where feet fall in the castle. It shows a rhythm first. You only get a name once you have met the person and learned how they walk.</p><canvas id="plate" role="img" aria-label="Animated floor plan of the castle, with rings of sand where five people are walking. Four are named and one is an unknown step."></canvas></section>
+<section class="ab"><h2>The size of the game</h2><div class="pair">
+<article><img id="a-still" alt="Option A: the castle on the tidal flats with a Steeplering match in the air"><h3>Option A, recommended</h3><p>The full game: diorama castle, broom flight and Steeplering, ten heroes with three-branch skill trees, shield-breaking duels, wand making and brewing, the Sand Plate, save sync by QR, and all four house themes.</p><p class="pc"><b>For</b> It is the game in your brief, and much of the Dragonborn engine carries over. <b>Against</b> Flight is new work, and 60 FPS on a phone is still unproven.</p></article>
+<article><canvas id="flat" role="img" aria-label="Option B: flat top-down tile map"></canvas><h3>Option B</h3><p>A basic 2D top-down duel game. Same heroes and the same duels, on flat tiles. No broom flight and no 3D castle.</p><p class="pc"><b>For</b> Faster to build and light on any phone. <b>Against</b> It drops the castle, the sport and most of the reason to explore.</p></article></div></section>
+<section class="vote"><h2>Your vote</h2><p>Option A ships all four themes, and players can switch at any time. The one selected above is built first and becomes the default.</p>
+<div id="opts"><label for="optA" class="on"><input type="radio" name="opt" id="optA" value="A" checked><b>Option A</b><span>Full game</span></label><label for="optB"><input type="radio" name="opt" id="optB" value="B"><b>Option B</b><span>Flat 2D duels</span></label></div>
+<p id="ballot"></p><button id="copy">Copy my vote</button><span id="said" role="status"></span></section>
+<footer>A design mock-up, not game code. HUD numbers are samples. Effects are from patch-gg/pixelfx. Sprites and scenery are drawn in code for this card.</footer>
+</main><script>/*STILLS*/</script><script>/*JS*/</script></body></html>
