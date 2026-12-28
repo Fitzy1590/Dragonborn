@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env*
+*.jks
+*.keystore
+*.p12
+dist-single/
+test-results/
+playwright-report/
+dist-test/

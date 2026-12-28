@@ -1,0 +1,37 @@
+{
+  "name": "dragonborn",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "start": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test --trace off",
+    "artifact": "SINGLE=1 vite build --outDir dist-single"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^6.0.0",
+    "@fontsource/marcellus": "^6.0.0",
+    "@fontsource/outfit": "^6.0.0",
+    "idb-keyval": "^6.3.0",
+    "jsqr": "^1.4.0",
+    "pixelfx": "github:patch-gg/pixelfx#5294518",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}

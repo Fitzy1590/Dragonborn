@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Built by tools/voting-card. Edit the sources there, not this file.
+     Contains three.js (MIT), pixelfx (MIT) and fonts under the SIL Open Font License. See THIRD_PARTY.md. -->
+<html lang="en"><head><meta charset="utf-8"><title>Dragonborn voting card</title>
+<meta name="claude:search" content="A voting card for the art direction of a 2.5D pixel-art role-playing game. It shows six live themes as playable battle and sailing dioramas with a game HUD, compares a full open-world build with a flat 2D one, lists 15 heroes, and produces a line of text to copy as the vote.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>/*CSS*/</style></head><body>
+<header><h1>Dragonborn: Realms of the Wyrm</h1><div id="views" role="group" aria-label="Scene"><button data-v="battle" aria-pressed="true">Battle</button><button data-v="sea" aria-pressed="false">Sailing</button></div></header>
+<main>
+<section id="stage" aria-label="Live mock-up"><canvas id="gl"></canvas><img id="still" alt="Still image of the selected theme"><p id="nogl" hidden>WebGL is off in this browser, so these are still images.</p><div id="hud"></div></section>
+<ul id="themes" aria-label="Themes"></ul>
+<section class="about"><div><h2 id="t-name"></h2><p id="t-line"></p><div id="t-sw" aria-hidden="true"></div></div>
+<dl><dt>Shown in</dt><dd id="t-place"></dd><dt>Type</dt><dd id="t-type"></dd><dt>HUD</dt><dd id="t-hud"></dd><dt>Trade-off</dt><dd id="t-cost"></dd></dl></section>
+<section class="crew"><h2>What changed since your last vote</h2><p>A build of Option A with Tidewrought already exists. Your updated brief names these tools and features that it does not use yet.</p>
+<p><b>Tiled maps.</b> Scenes are built in code now. Recommended: add a Tiled JSON loader.</p>
+<p><b>Pathfinding and NPC schedules.</b> NPCs stand still now. Recommended: add a small A* of our own.</p>
+<p><b>cannon-es.</b> Cannon arcs are calculated directly now. Recommended: keep that, it needs no physics engine.</p>
+<p><b>Tone.js.</b> Sound is plain Web Audio now. Recommended: keep that, it keeps the download smaller.</p>
+<p><b>XState.</b> Battle states are plain typed code now. Recommended: keep that.</p>
+<p><b>Fonts and HUD colors.</b> The brief asks for Space Grotesk or Inter and an obsidian HUD. Pick Obsidian Bento below if you want that look; Tidewrought keeps its own.</p>
+<p><b>Skill sources.</b> Five of the named repositories could not be found, including the Tiled, pathfinding and Tone.js ones.</p></section>
+<section class="ab"><h2>The size of the game</h2><div class="pair">
+<article><img id="a-still" alt="Option A: lit 3D diorama with pixel-art sprites"><h3>Option A, recommended</h3><p>Full 2.5D open-world suite. Everything in the brief: lit diorama, tilt-shift, sailing, 15 heroes, four kingdoms in any order, forge, save sync.</p><p class="pc"><b>For</b> It is the game you described. <b>Against</b> Much more to build, and 60 FPS on a phone has to be proven first.</p></article>
+<article><canvas id="flat" role="img" aria-label="Option B: flat top-down tile map"></canvas><h3>Option B</h3><p>Basic 2D Canvas top-down game. Same heroes and turn-based combat, on flat tiles. No sailing, no diorama, no lighting.</p><p class="pc"><b>For</b> Faster to build and light on any phone. <b>Against</b> It drops the naval game and the whole visual idea.</p></article></div></section>
+<section class="crew"><h2>Fifteen heroes, one sprite system</h2><p>Every hero can break at least one of the six weaknesses.</p><ul id="roster"></ul></section>
+<section class="vote"><h2>Your vote</h2><p>The theme is whichever one is selected above. You can change it later, but it is cheapest to choose now.</p>
+<div id="opts"><label for="optA" class="on"><input type="radio" name="opt" id="optA" value="A" checked><b>Option A</b><span>Full 2.5D suite</span></label><label for="optB"><input type="radio" name="opt" id="optB" value="B"><b>Option B</b><span>Flat 2D</span></label></div>
+<p id="ballot"></p><button id="copy">Copy my vote</button><span id="said" role="status"></span></section>
+<footer>A design mock-up, not game code. HUD numbers are samples. Effects are from patch-gg/pixelfx. Sprites and scenery are drawn in code for this card.</footer>
+</main><script>/*STILLS*/</script><script>/*JS*/</script></body></html>
