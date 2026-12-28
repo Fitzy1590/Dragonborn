@@ -42,30 +42,34 @@ tollmere/
   CLAUDE.md  SPEC.md  ARCHITECTURE.md  FEATURE_PROGRESS.md  THIRD_PARTY.md  VOTING_CARD.html
   .claude/            rules, agents, settings and the stop hook for this game
   src/
-    core/             loop, seeded RNG, event bus, input intents, log
-    data/             characters, skills, enemies, items, story, schedules, balance, maps/
+    main.ts           modes and flow: title, explore, talk, duel, flight, menu
+    core/             seeded RNG, log
+    data/             balance, heroes, strays, moves, outfits, wardens, places, story
     engine/
-      graphics/TollmereEngine.ts   renderer, camera, sprites, post chain
-      graphics/FlightEngine.ts     riders, wind, clapper (cannon-es)
+      state.ts                     the saved GameState and every change to it
       battle/DuelEngine.ts         pure logic
-      sport/Steeplering.ts         pure rules: ownership, tolls, score
       story/StoryEngine.ts         pure logic
-      world/                       Tiled, A*, schedules, footfalls
-      items/WandCrafting.ts        pure logic
+      flight/FlightModel.ts        pure logic: riders, wind, bells
+      world/                       wandering and A*
+      graphics/TollmereEngine.ts   renderer, camera, post chain
+      graphics/scenes.ts           places and the flats, built from data
+      graphics/people.ts, creatures.ts   sprites drawn in code, outfits included
+      graphics/BillboardManager.ts       animated sprites
       vfx/SpellFxBridge.ts         effects and timing
       audio/SoundEngine.ts         synthesis
-      storage/SaveSyncManager.ts   saves, QR, WebRTC
-    ui/theme/                      four house themes
-    ui/                            HUD, menus, Sand Plate, touch controls
+      storage/SaveSyncManager.ts   saves and codes
+    ui/                            menu, portraits, styles, controls
   tests/unit/  tests/e2e/game-bot.spec.ts
   tools/voting-card/  source of VOTING_CARD.html
 ```
 
-File names follow the brief, except `HogwartsEngine.ts`, which is `TollmereEngine.ts`.
+Not built yet: `sport/Steeplering.ts`, `items/WandCrafting.ts`, schedules and the Sand Plate, WebRTC, and the other three house skins. `cannon-es` is not installed: free flight needs no rigid bodies, so it waits for the clapper.
+
+File names follow the brief, except the renderer, which is `TollmereEngine.ts`.
 
 ## 5. Boundaries
 
-- `DuelEngine`, `Steeplering`, `StoryEngine`, `WandCrafting` and `src/data` never import Three.js, `cannon-es` or the DOM. An import test enforces this.
+- `state.ts`, `DuelEngine`, `StoryEngine`, `FlightModel`, `src/data` and the later `Steeplering` and `WandCrafting` never import Three.js, `cannon-es` or the DOM. An import test enforces this.
 - Logic returns events. Graphics, audio and UI react to them and never change state.
 - `FlightEngine` reports facts, such as "the clapper struck bell 3, last touched by team 0". `Steeplering` decides what they mean. The rules can then be tested without physics.
 - The Sand Plate and the 3D scene read the same NPC positions. The plate never simulates its own.
@@ -108,7 +112,7 @@ The voting card's flight scene uses 137 draw calls and about 38,000 triangles, w
 
 ## 9. Build order
 
-Each step ends playable or testable. It starts after Luke votes.
+Each step ends playable or testable. Luke voted on 2026-12-28. Steps 1 to 3 are built, with strays and outfits added, except for the real-phone frame rate in step 2.
 
 1. Scaffold, copied modules, the castle yard, and one house theme
 2. **Flight spike**: take off, circle the castle, land, and measure it on a real phone. This is the riskiest claim.

@@ -153,11 +153,30 @@ Each cell is base / growth per level. Power and Guard are for spells that strike
 - AC-B4: A 50-duel bot run ends with no exception and no stalled state.
 - AC-B5: Any party of four can crack any shield.
 
+### 5.1 Strays
+
+**[BRIEF]** Luke asked on 2026-12-28 for creature companions with sprites, battle abilities, evolution, stats, levelling and different outfits. They are original animals called **strays**, each living in a sound the castle lost.
+
+**[PROPOSED]** rules:
+
+- 19 strays in 8 lines: three starter lines with three shapes, and five wild lines with two. Each has a discipline, an element, six stats and its own abilities (`src/data/strays.ts`).
+- One stray fights beside the four heroes and takes its own turns. Two more wait and can be sent in. A stray holds up to four abilities, picked from those it has learned.
+- **Befriending.** Offer a wild stray a treat instead of a spell. It gains 1 trust, 1 more for its favourite treat and 2 more while cracked. It joins at 3 plus its shape number. Nothing is captured or kept in a container.
+- **Levelling.** Heroes share one level. Each stray has its own. Resting strays do not gain XP from a duel.
+- **Evolution.** Starters are ready at levels 9 and 20, wild lines at 12. The player chooses when.
+- **Outfits.** 8 for heroes and 5 trinkets for strays, all visible on the sprite. Outfits give one small bonus, and trinkets give none. Each is earned by a deed, never bought.
+- AC-C1: Every stray can be reached through a starter, a wild place or evolution.
+- AC-C2: Evolving keeps level, trinket and known abilities, and never lowers a stat.
+- AC-C3: A befriended stray survives a save and reload.
+- AC-C4: Changing an outfit changes the sprite on foot, in portraits and on a broom.
+
 ## 6. Flight and Steeplering
 
 **[BRIEF]** Seamless change from walking to broom flight, wind, ball physics and collisions.
 
 ### 6.1 Flight **[PROPOSED]**
+
+The first build flies over a scaled-down castle, so its speeds are scaled too: 11 units/s and a ceiling of 13 (`src/engine/flight/FlightModel.ts`). Take-off is from a broom rack. Collisions with stone, dives and the numbers below are targets for the full-size map.
 
 - Hold the mount button outdoors to take off. The camera pulls back over 0.8 s and keeps its 32 degree pitch. There is no loading screen between ground and air.
 - Top speed 22 m/s, cruise 14 m/s, minimum 5 m/s. A dive adds up to 6 m/s and a climb costs the same.
@@ -270,7 +289,7 @@ Drops use weighted tables: common 70, uncommon 22, rare 7, keepsake 1. Rolls use
 
 ## 13. Open questions
 
-1. Luke's vote: Option A or B, and the house theme to build first.
+1. Settled 2026-12-28: Option A, with Wickering first.
 2. Is Tollmere separate from Dragonborn, as assumed here, or does it replace it?
 3. Which phone is the 60 FPS reference device?
 
@@ -290,10 +309,12 @@ Nothing in this game may come from Harry Potter or the Wizarding World, includin
 
 - No names, spells, creatures, objects, places, plot points, crests, house colour pairs, music or film costumes from it.
 - If a new idea is best explained by pointing at that series, choose a different idea.
+- The same rule covers Pokémon: no names, creatures, moves, types chart, balls, badges, sounds or lookalike designs. Collecting, befriending and evolving animals are general ideas and are fine.
 - General fantasy is fine: magic, schools, castles, brooms, wands, cauldrons and duels.
 - "HD-2D" is a Square Enix trademark. Public text says "2.5D pixel art".
 - "Tollmere" had no obvious clash in a quick web search on 2026-12-28. That is not a trademark search. Do one before a store release.
-- AC-L1: A test scans `src/`, docs and asset names for a blocklist of Wizarding World terms and fails on a match.
+- AC-L1: A test scans `src/`, docs and asset names for a blocklist of Wizarding World and Pokémon terms and fails on a match.
+- The names of the 19 strays showed no obvious clash in a web search on 2026-12-28. That is not a trademark search either.
 
 ## 16. Out of scope
 

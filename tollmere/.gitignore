@@ -6,3 +6,5 @@ dist/
 *.p12
 test-results/
 playwright-report/
+dist-single/
+dist-test/
