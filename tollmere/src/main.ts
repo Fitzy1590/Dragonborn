@@ -153,9 +153,9 @@ function bubble(text: string, cls: string): HTMLElement {
   return b;
 }
 function warden(scale: number): Body {
-  const board = new Billboard(scene!.owner, [0, 1, 2, 3, 4, 5].map((i) => choirSprite(i / 6)).concat(choirSprite(0.25, 1)), { scale, foot: 5, glow: 1.7 });
+  const board = new Billboard(scene!.owner, [0, 1, 2, 3, 4, 5].map((i) => choirSprite(i / 6)).concat(choirSprite(0.25, 1)), { scale, foot: 11, glow: 1.7 });
   let t = 0, act: Anim = "idle";
-  return { mesh: board.mesh, play: (a) => (act = a), update(dt) { t += dt; board.frame(act === "idle" || act === "walk" ? Math.floor(t * 6) % 6 : 6); } };
+  return { mesh: board.mesh, play: (a) => (act = a), update(dt) { t += dt; board.frame(act === "idle" || act === "walk" ? Math.floor(t * 4) % 6 : 6); } };
 }
 /** Builds the four heroes and the stray at their side where the trail says they are. */
 function muster(): void {
@@ -688,7 +688,7 @@ function frame(now: number): void {
   if (freeze > 0) { freeze -= dt; dt = 0; }
   time += dt;
   for (let i = waits.length - 1; i >= 0; i--) if ((waits[i]!.left -= dt) <= 0) waits.splice(i, 1)[0]!.done();
-  if (mode === "explore") explore(real);
+  if (mode === "explore") explore(real * Math.min(1, speed)); // the test bot can freeze the world with speed 0
   else if (mode === "flight") flight(real);
   if (fight) fight.bodies.forEach((b) => b.update(dt));
   else { party.forEach((a) => a.update(dt)); pal?.update(dt); folk.forEach((f) => f.body?.update(dt)); wilds.forEach((w) => w.body.update(dt)); }

@@ -245,10 +245,11 @@ test("controls are big enough to touch and stay on the screen", async ({ page })
 
 test("moving between places leaks nothing", async ({ page }) => {
   await begin(page);
-  // textures reach the GPU when a pose is first shown, so give each count time to settle
+  // textures reach the GPU when a pose is first shown, so freeze the world: one pose each, every visit
+  await hook(page, "speed", 0);
   const visit = async (rounds: number) => {
     for (let i = 0; i < rounds; i++) for (const at of ["undercroft", "sands", "court"]) { await hook(page, "set", {}, at); await frames(page, 2); }
-    await frames(page, 60);
+    await frames(page, 10);
     return (await snap(page)).stats;
   };
   const first = await visit(1), last = await visit(5);

@@ -14,11 +14,10 @@ export function ramp(hex: string, lift = 0.5): Ramp {
   const c = hexRgb(hex);
   return [mixc(c, [18, 10, 38], 0.68), mixc(c, [28, 16, 52], 0.4), c, mixc(c, [255, 236, 200], lift * 0.45), mixc(c, [255, 246, 226], lift)];
 }
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.5);
 const L: RGB = [-0.45, -0.68, 0.58];
 
 export class Raster {
-  w: number; h: number; rgb: Float32Array; nor: Float32Array; glow: Float32Array; z: Float32Array; dx: number; dy: number;
+  w: number; h: number; rgb: Float32Array; nor: Float32Array; glow: Float32Array; z: Float32Array; keep: Uint8Array; dx: number; dy: number;
   constructor(w: number, h: number) {
     this.w = w; this.h = h;
     const n = w * h;
@@ -26,6 +25,7 @@ export class Raster {
     this.nor = new Float32Array(n * 3);
     this.glow = new Float32Array(n);
     this.z = new Float32Array(n).fill(-1e9);
+    this.keep = new Uint8Array(n);
     this.dx = 0;
     this.dy = 0;
   }
@@ -35,9 +35,10 @@ export class Raster {
     const i = y * this.w + x;
     if (z < this.z[i]!) return;
     this.z[i] = z;
-    const s = clamp(Math.floor(shade * r.length + BAYER[(y & 3) * 4 + (x & 3)]! * 0.45), 0, r.length - 1);
+    const s = clamp(Math.floor(shade * r.length), 0, r.length - 1);
     for (let k = 0; k < 3; k++) { this.rgb[i * 3 + k] = r[s]![k]!; this.nor[i * 3 + k] = n[k]!; }
     this.glow[i] = glow;
+    this.keep[i] = r.length === 1 ? 1 : 0;
   }
   /** A capsule between two spheres. */
   cap(x0: number, y0: number, z0: number, r0: number, x1: number, y1: number, z1: number, r1: number, r: Ramp, glow = 0): void {
@@ -65,8 +66,25 @@ export class Raster {
     }
   }
   dot(x: number, y: number, z: number, hex: string, glow = 0): void { const c = hexRgb(hex); this.put(x + this.dx, y + this.dy, z, [c], 0.5, [0, 0, 1], glow); }
+  /** Tones lie in patches: a lone pixel that matches no neighbour takes the tone of the one it is closest to. Dots are placed on purpose and stay. */
+  private tidy(): void {
+    const { w, h, z, rgb } = this, src = rgb.slice(), step = [1, -1, w, -w];
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      if (z[i]! < -1e8 || this.keep[i]) continue;
+      let best = -1, near = 1e9;
+      for (const d of step) {
+        const j = i + d;
+        if (z[j]! < -1e8 || this.keep[j]) continue;
+        const gap = Math.abs(src[i * 3]! - src[j * 3]!) + Math.abs(src[i * 3 + 1]! - src[j * 3 + 1]!) + Math.abs(src[i * 3 + 2]! - src[j * 3 + 2]!);
+        if (gap < near) { near = gap; best = j; }
+      }
+      if (best >= 0 && near > 0) for (let k = 0; k < 3; k++) rgb[i * 3 + k] = src[best * 3 + k]!;
+    }
+  }
   /** { color, normal, glow } canvases, inked outside and at depth edges. */
   bake(ink = "#0a0816"): Baked {
+    this.tidy();
     const { w, h, z } = this, I = hexRgb(ink), n = w * h, out = [new ImageData(w, h), new ImageData(w, h), new ImageData(w, h)] as const;
     const solid = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && z[y * w + x]! > -1e8;
     for (let i = 0; i < n; i++) {

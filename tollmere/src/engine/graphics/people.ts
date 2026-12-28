@@ -1,10 +1,10 @@
 import type { Look } from "../../data/heroes";
 import { Raster, ramp, type Baked, type Pt, type Ramp } from "./raster";
 
-const STEEL = ramp("#9aa7bd", 0.8), WOOD = ramp("#7a5436"), DARK = ramp("#39343f"), BRASS = ramp("#d09a48", 0.7), PAPER = ramp("#efe3c4");
+const STEEL = ramp("#9aa7bd", 0.8), WOOD = ramp("#7a5436"), DARK = ramp("#39343f"), BRASS = ramp("#d09a48", 0.7), PAPER = ramp("#efe3c4"), CUFF = ramp("#6d6270", 0.5);
 const line = (R: Raster, a: Pt, b: Pt, r: number, rp: Ramp, z = 9, g = 0): void => R.cap(a[0], a[1], z, r, b[0], b[1], z, r, rp, g);
-/** b: breathing, a: casting, w: stride -1..1, hurt: recoil, win: arm raised, back: seen from behind. */
-export interface Pose { b?: number; a?: number; w?: number; hurt?: number; win?: number; back?: boolean; }
+/** b: breathing, a: casting, w: stride -1..1, l: which foot is in the air (above 0 the far one), blink: eyes shut, hurt: recoil, win: arm raised, back: seen from behind. */
+export interface Pose { b?: number; a?: number; w?: number; l?: number; blink?: boolean; hurt?: number; win?: number; back?: boolean; }
 
 function head(R: Raster, h: Look, hx: number, hy: number, sweep: number, back: boolean, shut: boolean): void {
   const skin = ramp(h.skin, h.metal ? 0.75 : 0.4), hair = ramp(h.hair), hat = ramp(h.hat ?? h.hair, 0.5), S = h.style;
@@ -37,23 +37,28 @@ function head(R: Raster, h: Look, hx: number, hy: number, sweep: number, back: b
 }
 
 /** A hero or a townsperson, facing right. */
-export function heroSprite(h: Look, { b = 0, a = 0, w = 0, hurt = 0, win = 0, back = false }: Pose = {}): Baked {
-  const R = new Raster(60, 66), W = h.wide ?? 0;
+export function heroSprite(h: Look, { b = 0, a = 0, w = 0, l = 0, blink = false, hurt = 0, win = 0, back = false }: Pose = {}): Baked {
+  const R = new Raster(60, 70), W = h.wide ?? 0;
   R.dx = 6 + a * 2; R.dy = 11 - (h.stilts ? 5 : 0);
   const body = ramp(h.body, h.metal ? 0.8 : 0.5), trim = ramp(h.trim, 0.6), legs = ramp(h.legs), coat = h.coat ? ramp(h.coat) : null, skin = ramp(h.skin, 0.4);
-  const cx = 20, lean = a * 3 - hurt * 3, up = b * 1.1 + Math.abs(w) * 0.8 - hurt * 1.2, lr = 2.8 + W * 0.3, st = w * 4, l1 = Math.max(0, -w) * 2, l2 = Math.max(0, w) * 2;
+  const cx = 20, lean = a * 3 - hurt * 3, up = Math.round(b + Math.abs(l) * 1.5 - hurt * 1.2), lr = 2.8 + W * 0.3, st = Math.round(w * 5), l1 = Math.max(0, Math.round(l * 3)), l2 = Math.max(0, Math.round(-l * 3));
   R.cap(18, 37, -3, lr, 15 - a * 3 - st, 46 - l1, -3, 2.4, legs);
   if (h.peg) { R.cap(23, 37, 1, lr, 24 + a * 2 + st, 42 - l2, 1, 2.2, legs); R.cap(24 + a * 2 + st, 42 - l2, 2, 1.3, 25 + a * 3 + st, 49 - l2, 2, 1, WOOD); } else R.cap(23, 37, 1, lr, 24 + a * 3 + st, 46 - l2, 1, 2.5, legs);
   if (h.stilts) for (const [x, z, y] of [[14 - a * 3 - st, -4, l1], [25 + a * 3 + st, 3, l2]] as const) R.cap(x, 40 - y, z, 1.1, x - 0.5, 54 - y, z, 1.1, WOOD);
-  else { R.cap(15 - a * 3 - st, 47.5 - l1, -3, 2.3, 18 - a * 3 - st, 48.5 - l1, -3, 1.9, DARK); if (!h.peg) R.cap(24 + a * 3 + st, 47.5 - l2, 1, 2.5, 27.5 + a * 3 + st, 48.5 - l2, 1, 2, DARK); }
+  else { R.cap(15 - a * 3 - st, 47.5 - l1, -3, 2.3, 18 - a * 3 - st, 47.9 - l1, -3, 1.9, DARK); if (!h.peg) R.cap(24 + a * 3 + st, 47.5 - l2, 1, 2.5, 27.5 + a * 3 + st, 48 - l2, 1, 2, DARK); }
+  // small parts you could name: boot cuffs, a buckle, a collar and a hem
+  if (!h.stilts) { R.cap(13.5 - a * 3 - st, 44 - l1, 1, 0.9, 17 - a * 3 - st, 44 - l1, 1, 0.9, CUFF); if (!h.peg) R.cap(22.5 + a * 3 + st, 44 - l2, 5, 0.9, 26 + a * 3 + st, 44 - l2, 5, 0.9, CUFF); }
   if (h.cape) { const cp = ramp(h.cape), z = back ? 16 : -7; R.cap(17 + lean, 24 - up, z, 4.4 + W, 13 - a * 3 - st * 0.4, 41 - b, z, 5.8, cp); R.cap(13 - a * 3 - st * 0.4, 40, z, 5, 10 - a * 5 - st * 0.6, 46 - b, z, 2.8, cp); }
   if (coat) { R.cap(18 + lean, 30, -2, 6.4, 15 - a * 4, 43 - b, -2, 6.2, coat); R.cap(23 + lean, 32, 0, 5, 26, 42, 0, 3.6, coat); }
   if (h.robe) { const rb = ramp(h.robe); R.cap(cx + 1, 34, 2, 5.6 + W, cx + 0.5, 44, 2, 8 + W * 0.7, rb); for (let x = 13; x < 29; x++) R.dot(x, 50 - (Math.abs(x - 20.5) > 6 ? 1 : 0), 14, h.trim); }
   R.cap(cx + lean, 26 - up, 0, 5.4 + W, cx + 0.5, 35, 0, 4.9 + W * 0.9, body);
   if (h.apron && !back) { const ap = ramp(h.apron); R.cap(cx + 2 + lean, 28 - up, 5, 3.4 + W * 0.6, cx + 2.5, 41, 5, 4.4 + W * 0.7, ap); }
   R.cap(cx - 4 - W * 0.6, 36, 6, 1.2, cx + 5 + W * 0.7, 36, 9, 1.2, trim);
+  if (!back && !h.apron) for (const [x, y] of [[3, 35], [4, 35], [3, 36], [4, 36]] as const) R.dot(cx + x, y, 26, y === 35 ? "#ffe2a0" : "#b87f36");
+  if (!h.scarf && !back) R.cap(cx + 1 + lean, 21 - up, 6, 1.2, cx + 5 + lean, 22 - up, 6, 1.2, h.coat || h.robe ? trim : ramp(h.trim, 0.3));
+  if (coat && !h.stilts) for (let x = 10; x < 21; x++) R.dot(x - a * 4, 46 - b - Math.round(((x - 15) / 5) ** 2 * 2), 16, h.trim);
   if (h.scarf) { const s = ramp(h.scarf, 0.6); R.cap(cx - 3 + lean, 21 - up, 18, 2.6, cx + 5 + lean, 22 - up, 18, 2.4, s); R.cap(cx - 5 + lean, 22 - up, 8, 2.2, cx - 11 - a * 5 - Math.abs(w) * 2, 29 - a * 7 - b, 7, 1.2, s); }
-  head(R, h, cx + 1.5 + lean * 1.3, 14 - up + hurt * 1.4, a, back, hurt > 0);
+  head(R, h, cx + 1.5 + lean * 1.3, 14 - up + hurt * 1.4, a, back, blink || hurt > 0);
   // far hand, then the wand hand, which lifts from rest to cast
   const lift = Math.max(a, win * 0.9), fx = 28 + W + lean, fy = 32 - up - (h.hands ? lift * 9 : 0) - win * 8;
   R.cap(24 + W * 0.6 + lean, 26 - up, -2, 2.7, fx, fy, -2, 2.2, coat ?? body); R.cap(fx, fy, 1, 2.2, fx, fy, 1, 2.2, skin);
@@ -93,7 +98,7 @@ function face(R: Raster, x: number, y: number, s: number, z: number, open: numbe
 }
 /** The Candle Choir: seven melted candles, singing. Faces left. s: idle phase 0..1, j: flinch or attack 0..1 */
 export function choirSprite(s: number, j = 0): Baked {
-  const R = new Raster(152, 146); R.dx = 12; R.dy = 14;
+  const R = new Raster(152, 152); R.dx = 12; R.dy = 14;
   const wax = ramp("#e6cfa4", 0.6), back = ramp("#b58f74", 0.3), fl = ramp("#ffb03a", 0.9), hot = ramp("#fff0b0", 0.9);
   R.cap(26, 122, -10, 8, 112, 122, -10, 8, ramp("#8a5a34", 0.5)); R.cap(18, 126, 4, 5, 120, 126, 4, 5, ramp("#a8703c", 0.6));
   for (const [i, x, y, r, z] of [[0, 34, 58, 9, -14], [1, 66, 30, 11, -16], [2, 98, 52, 9, -14], [3, 22, 84, 9, 0], [4, 50, 62, 12, 2], [5, 82, 70, 11, 2], [6, 108, 88, 8, 0]] as const) {

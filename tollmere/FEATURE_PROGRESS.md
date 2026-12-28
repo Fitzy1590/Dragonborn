@@ -24,6 +24,7 @@ First playable build, 2026-12-28. The order is in `ARCHITECTURE.md`, section 9.
 | Broom flight | AC-F1 | doing: free flight and six bells; no stone collisions |
 | Strays: 19 creatures, befriending, levels, evolution | AC-C1 to C3 | done |
 | Outfits and trinkets | AC-C4 | done |
+| Sprite pass with the `pixel-art-craft` skill | rule files | done: shading, six-drawing walk, breathing, blinking, nothing cut off. Weak: strays and heroes have different pixel sizes in the scene |
 | Duels | AC-B1 to B5 | done |
 | Wardens | AC-B3 | doing: 1 of 4, the Candle Choir |
 | Steeplering matches | AC-F2 to F4 | todo |

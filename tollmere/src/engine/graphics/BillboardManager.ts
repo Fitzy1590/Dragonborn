@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { Look } from "../../data/heroes";
+import { species as kind } from "../../data/strays";
 import { straySprite, STRAY_FOOT, type StrayPose } from "./creatures";
 import { heroSprite, type Pose } from "./people";
 import type { Baked } from "./raster";
@@ -57,7 +58,6 @@ export class Billboard {
   }
 }
 
-// front then back; each block is idle 2, walk 4, windup, strike, hurt, victory 2, ko
 const baked = new Map<string, Baked[]>();
 /** Drawing a character takes tens of milliseconds, so frames are kept between scenes. Textures are not. */
 function frames(key: string, make: () => Baked[]): Baked[] {
@@ -68,72 +68,92 @@ function frames(key: string, make: () => Baked[]): Baked[] {
   }
   return f;
 }
-const POSES: Pose[] = [{}, { b: 1 }, { w: 1 }, { w: 0.2 }, { w: -1 }, { w: -0.2 }, { a: 0.35 }, { a: 1 }, { hurt: 1 }, { win: 1 }, { win: 1, b: 1 }, { hurt: 1.6 }];
-const CLIPS: Record<Anim, { at: number; n: number; fps: number }> = {
-  idle: { at: 0, n: 2, fps: 1.8 }, walk: { at: 2, n: 4, fps: 8 }, windup: { at: 6, n: 1, fps: 1 }, strike: { at: 7, n: 1, fps: 1 },
-  hurt: { at: 8, n: 1, fps: 1 }, victory: { at: 9, n: 2, fps: 3 }, ko: { at: 11, n: 1, fps: 1 },
-};
+// one stride in six drawings: feet together and body high in between, feet apart and body low on the beat
+const STRIDE = [0, 1, 2, 3, 4, 5].map((i) => ({ w: Math.cos((i * Math.PI) / 3), l: Math.sin((i * Math.PI) / 3) }));
+// each block is idle 4 (breath out, in, then the same with eyes shut), walk 6, windup, strike, hurt, victory 2, ko
+const POSES: Pose[] = [{}, { b: 1 }, { blink: true }, { b: 1, blink: true }, ...STRIDE, { a: 0.35 }, { a: 1 }, { hurt: 1 }, { win: 1 }, { win: 1, b: 1 }, { hurt: 1.6 }];
+const GAITS: StrayPose[] = [{}, { b: 1 }, { blink: true }, { b: 1, blink: true }, ...STRIDE, { a: 0.4 }, { a: 1 }, { hurt: 1 }, { b: 1 }, { a: 0.3, b: 1 }, { hurt: 1 }];
+const AT = { windup: 10, strike: 11, hurt: 12, victory: 13, ko: 15 } as const;
+let born = 0;
+
+/** Picks the drawing for a moment. Walking is driven by distance, so feet never slide. */
+class Clock {
+  anim: Anim = "idle";
+  private t = 0;
+  private gone = 0;
+  private x = 0;
+  private z = 0;
+  private readonly offset = (born++ * 1.37) % 14; // nobody breathes in step
+  /** `stride`: world units covered by six drawings. `slow`: large bodies move more slowly. */
+  constructor(private readonly mesh: THREE.Object3D, private readonly stride: number, private readonly slow = 1) {}
+  play(anim: Anim): void {
+    if (anim === this.anim) return;
+    this.anim = anim;
+    this.t = 0;
+  }
+  tick(dt: number): number {
+    const p = this.mesh.position;
+    this.t += dt;
+    if (this.anim === "walk") this.gone += Math.min(0.5, Math.hypot(p.x - this.x, p.z - this.z)) / this.stride;
+    this.x = p.x;
+    this.z = p.z;
+    if (this.anim === "walk") return 4 + (Math.floor(this.gone * 6) % 6);
+    if (this.anim === "victory") return AT.victory + (Math.floor(this.t * 3) % 2);
+    if (this.anim !== "idle") return AT[this.anim];
+    const t = (this.t + this.offset) / this.slow;
+    return (t % 3.4 > 1.7 ? 1 : 0) + ((this.t + this.offset) % 4.3 < 0.13 ? 2 : 0);
+  }
+}
 
 /** A character with an animation state machine. Eight directions map to front, back and their mirrors. */
 export class Actor {
   readonly board: Billboard;
-  anim: Anim = "idle";
   dir: Dir = 1;
-  private t = 0;
+  private readonly clock: Clock;
 
   constructor(owner: TextureOwner, look: Look, scale = 1.12) {
     const sheet = frames(JSON.stringify(look), () => [...POSES.map((p) => heroSprite(look, p)), ...POSES.map((p) => heroSprite(look, { ...p, back: true }))]);
-    this.board = new Billboard(owner, sheet, { scale, foot: 5, ax: 0.43 });
+    this.board = new Billboard(owner, sheet, { scale, foot: 9, ax: 0.43 });
+    this.clock = new Clock(this.mesh, (20 / 16) * scale);
   }
   get mesh(): THREE.Mesh {
     return this.board.mesh;
   }
   play(anim: Anim): void {
-    if (anim !== this.anim) {
-      this.anim = anim;
-      this.t = 0;
-    }
+    this.clock.play(anim);
   }
   face(dx: number, dz: number): void {
     if (Math.abs(dx) + Math.abs(dz) > 0.01) this.dir = ((Math.round(Math.atan2(dz, dx) / (Math.PI / 4)) + 8) % 8) as Dir;
   }
   update(dt: number): void {
-    this.t += dt;
-    const c = CLIPS[this.anim];
     const back = this.dir >= 5;
     const mirror = this.dir === 3 || this.dir === 4 || this.dir === 5;
     this.board.mesh.scale.x = mirror ? -1 : 1;
-    this.board.frame((back ? POSES.length : 0) + c.at + (Math.floor(this.t * c.fps) % c.n));
+    this.board.frame((back ? POSES.length : 0) + this.clock.tick(dt));
   }
 }
 
-const GAITS: StrayPose[] = [{}, { b: 1 }, { w: 1 }, { w: 0.2 }, { w: -1 }, { w: -0.2 }, { a: 0.4 }, { a: 1 }, { hurt: 1 }, { b: 1 }, { a: 0.3, b: 1 }, { hurt: 1 }];
 /** A stray. It has one side, mirrored, and shares the hero clips. */
 export class StrayActor {
   readonly board: Billboard;
-  anim: Anim = "idle";
   /** 1 faces right, -1 faces left. */
   side: 1 | -1 = 1;
-  private t = 0;
+  private readonly clock: Clock;
   constructor(owner: TextureOwner, species: string, wears = "none", scale = 0.8) {
-    this.board = new Billboard(owner, frames(`${species}:${wears}`, () => GAITS.map((p) => straySprite(species, p, wears))), { scale, foot: STRAY_FOOT, ax: 0.47, glow: 1.3 });
+    this.board = new Billboard(owner, frames(`${species}:${wears}`, () => GAITS.map((p) => straySprite(species, p, wears))), { scale, foot: STRAY_FOOT, ax: 0.474, glow: 1.3 });
+    this.clock = new Clock(this.mesh, (17 / 16) * scale, 1 + kind(species).stage * 0.3);
   }
   get mesh(): THREE.Mesh {
     return this.board.mesh;
   }
   play(anim: Anim): void {
-    if (anim !== this.anim) {
-      this.anim = anim;
-      this.t = 0;
-    }
+    this.clock.play(anim);
   }
   face(dx: number): void {
     if (Math.abs(dx) > 0.01) this.side = dx > 0 ? 1 : -1;
   }
   update(dt: number): void {
-    this.t += dt;
-    const c = CLIPS[this.anim];
     this.mesh.scale.x = this.side;
-    this.board.frame(c.at + (Math.floor(this.t * c.fps) % c.n));
+    this.board.frame(this.clock.tick(dt));
   }
 }
